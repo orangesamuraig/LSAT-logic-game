@@ -2,26 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
+@property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
 @layer base {
   html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
-  body { @apply bg-stone-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100; overscroll-behavior-y: none; font-feature-settings: 'cv11', 'ss01'; }
+  body { @apply bg-stone-50 text-zinc-900 antialiased dark:bg-[#07070c] dark:text-zinc-100; overscroll-behavior-y: none; font-feature-settings: 'cv11', 'ss01'; }
   button { -webkit-user-select: none; user-select: none; }
 }
 
 @layer components {
-  .card { @apply rounded-2xl bg-white shadow-card ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10; }
-  .btn { @apply inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition active:scale-[.98] disabled:cursor-default disabled:opacity-40 disabled:active:scale-100; }
-  .btn-primary { @apply btn bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100; }
-  .btn-accent { @apply btn bg-indigo-600 text-white hover:bg-indigo-500; }
-  .btn-ok { @apply btn bg-emerald-600 text-white hover:bg-emerald-500; }
-  .btn-bad { @apply btn bg-rose-600 text-white hover:bg-rose-500; }
-  .btn-ghost { @apply btn bg-zinc-100 text-zinc-900 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700; }
-  .chip { @apply inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[13px] font-semibold tabular-nums shadow-card ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10; }
+  .card { @apply rounded-2xl bg-white/75 shadow-card ring-1 ring-zinc-900/5 dark:bg-white/[0.045] dark:shadow-none dark:ring-white/[0.08]; }
+  .btn { @apply relative inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl px-5 text-[15px] font-semibold transition active:scale-[.97] disabled:cursor-default disabled:opacity-40 disabled:active:scale-100; }
+  .btn-primary { @apply btn bg-zinc-900 text-white dark:bg-white dark:text-zinc-900; }
+  .btn-accent { @apply btn shine text-white shadow-[0_10px_30px_-10px_rgba(99,102,241,.8)]; background-image: linear-gradient(135deg, #6366f1, #8b5cf6 55%, #a855f7); }
+  .btn-ok { @apply btn shine bg-emerald-500 text-white shadow-[0_10px_30px_-10px_rgba(16,185,129,.8)]; }
+  .btn-bad { @apply btn bg-rose-500 text-white shadow-[0_10px_30px_-10px_rgba(244,63,94,.7)]; }
+  .btn-ghost { @apply btn bg-zinc-900/5 text-zinc-900 dark:bg-white/[0.07] dark:text-zinc-100; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[13px] font-semibold tabular-nums shadow-card ring-1 ring-zinc-900/5 dark:bg-white/[0.06] dark:shadow-none dark:ring-white/10; }
   .label { @apply text-xs font-medium text-zinc-500 dark:text-zinc-400; }
   .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
   .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .text-grad { @apply bg-clip-text text-transparent; background-image: linear-gradient(100deg, #6366f1, #a855f7 45%, #f59e0b); }
+  .dark .text-grad { background-image: linear-gradient(100deg, #a5b4fc, #e879f9 45%, #fcd34d); }
+
+  /* sweeping highlight */
+  .shine::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 48%, transparent 66%); transform: translateX(-120%); animation: shine 3.2s ease-in-out infinite; pointer-events: none; }
+  /* rotating gradient border */
+  .glow-border { position: relative; isolation: isolate; }
+  .glow-border::before { content: ''; position: absolute; inset: -1.5px; border-radius: inherit; z-index: -1; background: conic-gradient(from var(--ang), #6366f1, #22d3ee, #f59e0b, #e879f9, #6366f1); animation: spin-ang 6s linear infinite; }
+  .glow-border::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -2; box-shadow: 0 18px 50px -12px rgba(139,92,246,.6), 0 0 40px -10px rgba(34,211,238,.45); }
 }
+
+/* aurora background: soft gradient orbs, moved with transforms only */
+.aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.aurora i { position: absolute; width: 75vmax; height: 75vmax; border-radius: 50%; opacity: .55; will-change: transform; }
+.aurora i:nth-child(1) { left: -30vmax; top: -35vmax; background: radial-gradient(circle, rgba(99,102,241,.55), rgba(99,102,241,0) 62%); animation: drift1 22s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { right: -35vmax; top: 5vmax; background: radial-gradient(circle, rgba(34,211,238,.35), rgba(34,211,238,0) 62%); animation: drift2 26s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { left: -10vmax; bottom: -45vmax; background: radial-gradient(circle, rgba(232,121,249,.32), rgba(232,121,249,0) 62%); animation: drift3 30s ease-in-out infinite alternate; }
+.aurora i:nth-child(4) { right: -25vmax; bottom: -30vmax; background: radial-gradient(circle, rgba(245,158,11,.22), rgba(245,158,11,0) 62%); animation: drift1 34s ease-in-out infinite alternate-reverse; }
+html:not(.dark) .aurora i { opacity: .28; }
+.aurora::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(to bottom, #000, transparent 70%); -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%); }
+html:not(.dark) .aurora::after { background-image: radial-gradient(rgba(24,24,27,.07) 1px, transparent 1px); }
+
+@keyframes drift1 { to { transform: translate(18vmax, 14vmax) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-16vmax, 20vmax) scale(.9); } }
+@keyframes drift3 { to { transform: translate(14vmax, -18vmax) scale(1.2); } }
+@keyframes shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@keyframes spin-ang { to { --ang: 360deg; } }
+@keyframes floaty { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-8px) rotate(calc(var(--r, 0deg) * -1)); } }
+@keyframes rays { to { transform: rotate(360deg); } }
+@keyframes edge { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.floaty { animation: floaty 3.6s ease-in-out infinite; }
+.rays { animation: rays 14s linear infinite; }
+.edge-glow { animation: edge 1.6s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- textures (from "backgrounds to make designs less flat") ---------- */
+/* film grain over everything */
+.grain { position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: .045;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+html:not(.dark) .grain { opacity: .05; filter: invert(1); }
+/* fluted glass ribs */
+.tex-fluted { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 1px, rgba(255,255,255,.03) 1px 7px, rgba(0,0,0,.22) 7px 13px, rgba(255,255,255,.06) 13px 14px); }
+/* blueprint grid */
+.tex-blueprint { background-color: #0b2447; background-image:
+  linear-gradient(rgba(147,197,253,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(147,197,253,.35) 1px, transparent 1px),
+  linear-gradient(rgba(147,197,253,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(147,197,253,.12) 1px, transparent 1px);
+  background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px; background-position: -1px -1px; }
+/* halftone dots fading out */
+.tex-halftone { background-image: radial-gradient(circle, currentColor 1.1px, transparent 1.6px); background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(circle at 100% 50%, #000, transparent 70%); mask-image: radial-gradient(circle at 100% 50%, #000, transparent 70%); }
+/* stippled gradient */
+.tex-stipple { background-image: radial-gradient(circle, currentColor .8px, transparent 1.2px), radial-gradient(circle, currentColor .8px, transparent 1.2px);
+  background-size: 9px 9px, 9px 9px; background-position: 0 0, 4.5px 4.5px;
+  -webkit-mask-image: linear-gradient(100deg, transparent 35%, #000); mask-image: linear-gradient(100deg, transparent 35%, #000); }
+/* dithered corner (bayer-like checker) */
+.tex-dither { background-image: conic-gradient(currentColor 25%, transparent 0 50%, currentColor 0 75%, transparent 0); background-size: 4px 4px;
+  -webkit-mask-image: radial-gradient(circle at 100% 0, #000 0 20%, rgba(0,0,0,.55) 35%, transparent 65%); mask-image: radial-gradient(circle at 100% 0, #000 0 20%, rgba(0,0,0,.55) 35%, transparent 65%); }
+/* topographic contour lines */
+.tex-contour { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='240' viewBox='0 0 420 240'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='7'/><feDisplacementMap in='SourceGraphic' scale='60'/></filter><g fill='none' stroke='%238b5cf6' stroke-opacity='.45' stroke-width='1.2' filter='url(%23w)'><circle cx='320' cy='60' r='20'/><circle cx='320' cy='60' r='42'/><circle cx='320' cy='60' r='66'/><circle cx='320' cy='60' r='92'/><circle cx='320' cy='60' r='120'/><circle cx='320' cy='60' r='150'/><circle cx='320' cy='60' r='182'/><circle cx='320' cy='60' r='216'/><circle cx='320' cy='60' r='252'/><circle cx='320' cy='60' r='290'/></g></svg>"); background-size: cover; background-position: right top; }
+/* thermal gradient */
+.tex-thermal { background:
+  radial-gradient(circle at 50% 55%, #fff7ad 0, #fbbf24 12%, #f97316 26%, #e11d48 42%, #7c3aed 62%, transparent 78%); }
+/* iridescent sheen */
+.tex-iri { background: conic-gradient(from 210deg, #a5f3fc, #c4b5fd, #f9a8d4, #fde68a, #86efac, #a5f3fc); }
+/* water ripple rings */
+@keyframes ripple { from { transform: translate(-50%,-50%) scale(.2); opacity: .9; } to { transform: translate(-50%,-50%) scale(1); opacity: 0; } }
+.ripple { position: fixed; width: 220px; height: 220px; border-radius: 50%; pointer-events: none; z-index: 45; border: 2px solid rgba(52,211,153,.8); box-shadow: 0 0 24px rgba(52,211,153,.5), inset 0 0 18px rgba(52,211,153,.35); animation: ripple .9s cubic-bezier(.2,.7,.3,1) forwards; }

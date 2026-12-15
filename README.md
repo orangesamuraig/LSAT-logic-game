@@ -15,7 +15,7 @@
 
 <p align="center">
   <img src="screenshots/home.png" width="180" alt="Home screen with the daily goal, daily puzzle and endless mode">
-  <img src="screenshots/question.png" width="180" alt="A question with the rules on screen">
+  <img src="screenshots/question.png" width="180" alt="Game intro with the setup and rules">
   <img src="screenshots/feedback.png" width="180" alt="Feedback after a wrong answer, with explanations">
   <img src="screenshots/sketch.png" width="180" alt="The sketch board for a grouping game">
   <img src="screenshots/results.png" width="180" alt="Session results with XP, accuracy and new badges">
@@ -62,7 +62,7 @@ Easy, Medium and Hard differ in the number of items and rules and in how tightly
 - **Progress.** XP, levels and ranks (Rookie up to 180 Legend), a daily XP goal, day streaks, a weekly chart, accuracy by question type and 12 badges.
 - **Strategy notes.** A new logic-games tip on the home screen each day.
 - **Low stress.** No timer and no lives. Leave any session at any time.
-- **Light and dark mode.** Follows your phone's setting.
+- **Look and feel.** Dark by default with Light and Auto themes, a moving aurora background, film grain, fluted-glass and blueprint textures, tilt-to-touch cards, confetti, ripples and spring animations throughout.
 
 ## Put it on your iPhone (full screen)
 
