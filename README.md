@@ -31,7 +31,7 @@ Logic Arcade turns analytical-reasoning logic games (the "logic games" from the 
 - **Rules always on screen.** The setup and numbered rules sit right above every question.
 - **Sketch board.** Place letter tiles in order slots, or sort them into In and Out for grouping games. "Check sketch" tells you whether your diagram still works or which rule it breaks.
 - **Explanations.** Wrong answers show which rule they break, or a valid arrangement that proves they aren't forced.
-- **Low stress.** No timer and no lives. You move along the path however many you get right.
+- **Low stress.** No timer and no lives. Leave a session whenever you like.
 - **Gamified.** XP, levels and ranks (Rookie up to 180 Legend), answer streaks, a daily XP goal, day streaks, 11 badges, sound effects and a friendly tile mascot.
 - **Stats.** Accuracy by question type, so you can see what to drill.
 
