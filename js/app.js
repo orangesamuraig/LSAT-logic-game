@@ -102,13 +102,13 @@ function confetti(){
   if(still())return;const c=$('#fx'),x=c.getContext('2d'),dpr=devicePixelRatio||1,W=innerWidth,H=innerHeight;
   c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
   const cols=['#4b5bff','#ffc93c','#22b35e','#ff5a5f','#ff9600','#16c2a3'];
-  const ps=Array.from({length:160},(_,i)=>({x:W/2+(Math.random()-.5)*80,y:H*.3,vx:(Math.random()-.5)*15,vy:-Math.random()*15-5,r:Math.random()*7+5,c:cols[i%6],a:Math.random()*6,va:(Math.random()-.5)*.3}));
-  let n=0;const f=()=>{x.clearRect(0,0,W,H);for(const p of ps){p.vy+=.32;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}
-    if(++n<190)requestAnimationFrame(f);else x.clearRect(0,0,W,H)};f();
+  const ps=Array.from({length:160},(_,i)=>({x:W/2+(Math.random()-.5)*80,y:H*.3,vx:(Math.random()-.5)*20,vy:-Math.random()*20-8,r:Math.random()*7+5,c:cols[i%6],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  let n=0;const f=()=>{x.clearRect(0,0,W,H);for(const p of ps){p.vy+=.7;p.vx*=.98;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}
+    if(++n<95)requestAnimationFrame(f);else x.clearRect(0,0,W,H)};f();
 }
-function countUp(el,to,suffix=''){if(!el)return;if(still()){el.textContent=to+suffix;return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1000);el.textContent=Math.round(to*(1-(1-k)**3))+suffix;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function floatXP(n,from){if(!from)return;const r=from.getBoundingClientRect(),e=document.createElement('div');e.className='xpf';e.textContent=`+${n} XP`;e.style.left=(r.left+r.width/2-40)+'px';e.style.top=(r.top-10)+'px';document.body.append(e);setTimeout(()=>e.remove(),1100)}
-function burst(text){const e=document.createElement('div');e.className='burst';e.innerHTML=`<div>${IC.flame}${esc(text)}</div>`;document.body.append(e);setTimeout(()=>e.remove(),1400)}
+function countUp(el,to,suffix=''){if(!el)return;if(still()){el.textContent=to+suffix;return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/550);el.textContent=Math.round(to*(1-(1-k)**3))+suffix;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function floatXP(n,from){if(!from)return;const r=from.getBoundingClientRect(),e=document.createElement('div');e.className='xpf';e.textContent=`+${n} XP`;e.style.left=(r.left+r.width/2-40)+'px';e.style.top=(r.top-10)+'px';document.body.append(e);setTimeout(()=>e.remove(),750)}
+function burst(text){const e=document.createElement('div');e.className='burst';e.innerHTML=`<div>${IC.flame}${esc(text)}</div>`;document.body.append(e);setTimeout(()=>e.remove(),950)}
 let tt;function toast(s){const e=$('#toast');e.textContent=s;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2000)}
 const later=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
 
@@ -140,9 +140,9 @@ function renderHome(){
    <section class="goal"><div class="ring ${pct>=1?'full':''}"><svg viewBox="0 0 76 76"><circle class="tr" cx="38" cy="38" r="30"/><circle class="fg" cx="38" cy="38" r="30" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><span><div>${tx}<small>/${P.goal} XP</small></div></span></div>
      <div><h3>${pct>=1?'Goal reached':'Daily goal'}</h3><div class="sub">${pct>=1?'Nice. Anything more is a bonus.':`${P.goal-tx} XP to go today`}</div><div class="week">${week.join('')}</div></div></section>
    <div class="lbl">Play</div>
-   <button class="mode" id="daily" style="--c:#ff7a59;animation-delay:.08s"><div class="art">${ART.daily(new Date().getDate())}${done?`<span class="chipdone">${IC.okc}Solved</span>`:''}</div>
+   <button class="mode" id="daily" style="--c:#ff7a59;animation-delay:.04s"><div class="art">${ART.daily(new Date().getDate())}${done?`<span class="chipdone">${IC.okc}Solved</span>`:''}</div>
      <div class="body"><div><b>Daily puzzle</b><span>${done?'Solved today. Tap to replay.':'One new game a day · double XP'}</span></div><span class="go">${IC.arrow}</span></div></button>
-   <div class="mode" style="--c:#16c2a3;animation-delay:.14s"><button id="endless" style="all:unset;display:block;width:100%;cursor:pointer"><div class="art">${ART.endless()}</div>
+   <div class="mode" style="--c:#16c2a3;animation-delay:.07s"><button id="endless" style="all:unset;display:block;width:100%;cursor:pointer"><div class="art">${ART.endless()}</div>
      <div class="body"><div><b>Endless</b><span>Fresh games until you stop</span></div><span class="go">${IC.arrow}</span></div></button>
      <div class="seg" id="endDiff">${DIFF.map((d,i)=>`<button data-d="${i}" aria-pressed="${P.ediff===i}">${d}</button>`).join('')}</div></div>
    ${nm?`<button class="mini" id="review">${IC.review}<div><b>Review mistakes</b><span>Replay questions you missed</span></div><span class="count">${nm}</span></button>`:''}
@@ -206,7 +206,7 @@ const ONB=[
 function onboarding(i){
   const o=ONB[i];
   $('#onb').hidden=false;
-  $('#onb').innerHTML=`<div class="slide pad" key="${i}"><div class="col">${o.demo?`<div class="demo">${['F','','H','G',''].map((c,j)=>`<span class="${c?'':'e'}" style="animation-delay:${j*.08}s">${c}</span>`).join('')}</div>`:''}${bear(o.m,o.m==='cheer'?'hop':'bob')}<h1>${o.h}</h1><p>${o.p}</p></div></div>
+  $('#onb').innerHTML=`<div class="slide pad" key="${i}"><div class="col">${o.demo?`<div class="demo">${['F','','H','G',''].map((c,j)=>`<span class="${c?'':'e'}" style="animation-delay:${j*.05}s">${c}</span>`).join('')}</div>`:''}${bear(o.m,o.m==='cheer'?'hop':'bob')}<h1>${o.h}</h1><p>${o.p}</p></div></div>
     <div class="foot2 pad"><div class="col"><div class="dotsb">${ONB.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><button class="b3" id="onbNext">${i<ONB.length-1?'Next':"Let's go"}</button></div></div>`;
   $('#onbNext').onclick=()=>{sfx('tap');if(i<ONB.length-1)onboarding(i+1);else{P.onb=true;save();$('#onb').hidden=true;$('#onb').innerHTML='';renderHome()}};
 }
@@ -311,7 +311,7 @@ function act(){
       const x=Math.max(3,Math.round(10*mult)+Math.min(2*(Gm.run-1),8)-3*Gm.elim.length);Gm.gain+=x;sfx('ok');
       if(o.mode==='review'){const it=Gm.items[Gm.ii];P.mist=P.mist.filter(m=>!(m.seed===it.seed&&m.qi===it.qi));P.ach.review=1}
       renderQ(false);floatXP(x,$('#act'));
-      if(Gm.run>=3)setTimeout(()=>{burst(`${Gm.run} in a row!`);sfx('combo')},250);
+      if(Gm.run>=3)setTimeout(()=>{burst(`${Gm.run} in a row!`);sfx('combo')},120);
     }else{P.combo=0;Gm.run=0;sfx('bad');
       if(o.mode!=='review'&&!P.mist.some(m=>m.seed===Gm.seed&&m.qi===myQi)){P.mist.push({seed:Gm.seed,spec:Gm.spec,diff:o.diff,qi:myQi});if(P.mist.length>40)P.mist.shift()}
       renderQ(false)}
