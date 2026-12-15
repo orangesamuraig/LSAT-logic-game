@@ -1,18 +1,27 @@
 /** @type {import('tailwindcss').Config} */
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        clay: { 50: '#fbf3ef', 100: '#f6e4db', 200: '#eec8b7', 300: '#e5a88f', 400: '#de8f72', 500: '#d97757', 600: '#c4613f', 700: '#a24e33', 800: '#7f3e2b', 900: '#653325' },
+        // warm paper ramp (light) and lamp-lit desk ramp (dark), set in index.css
+        bg: v('bg'), card: v('card'), raised: v('raised'), paper: v('paper'),
+        fg: v('fg'), fg2: v('fg2'), fg3: v('fg3'),
+        accent: v('accent'), 'accent-ink': v('accent-ink'),
+        good: v('good'), bad: v('bad'), streak: v('streak'),
       },
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Instrument Sans"', 'system-ui', 'sans-serif'],
+        serif: ['Newsreader', 'Georgia', 'serif'],
+        mono: ['ui-monospace', '"SF Mono"', '"JetBrains Mono"', 'Menlo', 'monospace'],
       },
+      transitionTimingFunction: { out: 'cubic-bezier(0.22, 1, 0.36, 1)' },
       boxShadow: {
-        card: '0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06)',
-        lift: '0 12px 32px -12px rgb(16 24 40 / 0.25)',
+        sm1: '0 1px 2px rgba(31,27,22,0.05)',
+        float: '0 8px 24px rgba(31,27,22,0.06)',
+        tile: '0 1px 0 rgba(31,27,22,0.10), 0 2px 4px rgba(31,27,22,0.08)',
       },
     },
   },

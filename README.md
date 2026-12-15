@@ -62,7 +62,7 @@ Easy, Medium and Hard differ in the number of items and rules and in how tightly
 - **Progress.** XP, levels and ranks (Rookie up to 180 Legend), a daily XP goal, day streaks, a weekly chart, accuracy by question type and 12 badges.
 - **Strategy notes.** A new logic-games tip on the home screen each day.
 - **Low stress.** No timer and no lives. Leave any session at any time.
-- **Look and feel.** An iOS-style Liquid Glass interface: frosted translucent cards, a floating glass tab bar and header, capsule buttons with a soft squish on press, Apple's system font, and Dark, Light or Auto themes. Spring animations, confetti, ripples and subtle textures throughout.
+- **Look and feel.** Designed like a law student's desk: warm paper surfaces, a graph-paper sketch board and letter tiles, one terracotta accent used sparingly, Apple's system font with a Newsreader serif for page titles, and Light, Dark or Auto themes. Frosted glass only on the floating bars, quiet motion, and one confetti moment when you finish a session. Redesigned with [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0).
 
 ## Put it on your iPhone (full screen)
 
@@ -75,8 +75,8 @@ Progress (XP, streaks, badges, stats and your mistake list) is saved on your dev
 ## Tech stack
 
 - **React 18** for the interface
-- **Tailwind CSS 3** for styling, with a Liquid Glass look and light and dark themes
-- **Framer Motion** for animation, **Lucide** for icons, **canvas-confetti** for celebrations
+- **Tailwind CSS 3** for styling, with a warm paper palette from CSS variables and light and dark themes
+- **Framer Motion** for sheets, **Lucide** for icons, **canvas-confetti** for the end-of-session moment
 - **Vite** for development and builds
 
 The puzzle engine is plain JavaScript with no dependencies.

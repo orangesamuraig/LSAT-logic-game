@@ -1,102 +1,104 @@
-import React from 'react';
-import { ArrowRight, Flame, Lightbulb, RotateCcw, Infinity as Inf, Check, Sparkles, Target, Trophy, Gamepad2 } from 'lucide-react';
-import { Ring, Segmented, Ticker } from './ui.jsx';
+import React, { useEffect, useState } from 'react';
+import { ChevronRight, RotateCcw } from 'lucide-react';
+import { Segmented, Bar, Tile } from './ui.jsx';
 import { curStreak, todayXP, today, dayOff, ymd, hash, TIPS } from '../lib/store.js';
+import { loadGame } from '../lib/game.js';
 
-const rise = (i) => ({ className: 'rise', style: { animationDelay: `${i * 50}ms` } });
+const DIFF = ['Easy', 'Medium', 'Hard'];
+let dailyCache = null;
+function useDaily() {
+  const key = today();
+  const [d, setD] = useState(dailyCache?.key === key ? dailyCache : null);
+  useEffect(() => {
+    if (d) return;
+    const t = setTimeout(() => { const { G } = loadGame('mix', 1, hash('daily-' + key)); dailyCache = { key, G }; setD(dailyCache); }, 60);
+    return () => clearTimeout(t);
+  }, [key]);
+  return d?.G;
+}
+const delay = (i) => ({ style: { animationDelay: `${i * 50}ms` } });
 
 export default function Home({ P, setP, start }) {
-  const now = new Date(), h = now.getHours();
-  const greet = h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  const tx = todayXP(P), pct = tx / P.goal, done = P.daily === today(), st = curStreak(P);
+  const now = new Date();
+  const tx = todayXP(P), done = P.daily === today(), st = curStreak(P);
   const tip = TIPS[(hash(today()) >>> 3) % TIPS.length];
   const week = Array.from({ length: 7 }, (_, i) => { const d = dayOff(i - 6); return { l: 'SMTWTFS'[d.getDay()], on: !!P.hist[ymd(d)], now: i === 6 }; });
-  const acc = P.ans ? Math.round((100 * P.cor) / P.ans) : 0;
+  const acc = P.ans ? `${Math.round((100 * P.cor) / P.ans)}%` : '–';
+  const G = useDaily();
 
   return (
-    <div className="space-y-4 pb-32">
-      <div className="rise pt-3" style={{ animationDelay: '0ms' }}>
-        <p className="label">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
-        <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-tight"><span className="text-grad">{greet}.</span></h1>
-        <p className="mt-1 text-[15px] text-stone-500 dark:text-stone-400">{pct >= 1 ? 'Goal met. Everything else is a bonus.' : `${Math.max(0, P.goal - tx)} XP to today's goal.`}</p>
+    <div className="space-y-3 pb-28 pt-6">
+      <div className="rise mb-5" {...delay(0)}>
+        <h1 className="font-serif text-[32px] leading-[1.15]">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</h1>
+        <p className="mt-1 text-[15px] text-fg2">{tx >= P.goal ? `Daily goal met, ${tx} XP today` : `${tx} of ${P.goal} XP today`}</p>
       </div>
 
-      <section className="rise card flex items-center gap-4 p-4" style={{ animationDelay: '50ms' }}>
-        <Ring value={pct} size={74} stroke={8} colors={pct >= 1 ? ['#10b981', '#10b981'] : ['#d97757', '#d97757']}>
-          <div className="text-center leading-none"><Ticker value={tx} className="text-[17px] font-bold" /><div className="mt-0.5 text-[10px] text-stone-500">/{P.goal} XP</div></div>
-        </Ring>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold">{pct >= 1 ? 'Daily goal met' : 'Daily goal'}</h2>
-            <span className="flex items-center gap-1 text-[13px] font-semibold text-amber-500"><Flame className="h-4 w-4 drop-shadow-[0_0_6px_rgba(245,158,11,.8)]" />{st} day{st === 1 ? '' : 's'}</span>
+      {/* moment: today's game on graph paper */}
+      <section className="rise card overflow-hidden" {...delay(1)}>
+        <div className="flex items-baseline justify-between px-5 pt-5">
+          <h2 className="text-[17px] font-medium">Daily puzzle</h2>
+          <span className="text-[13px] text-fg3">{done ? 'Solved today' : '2× XP'}</span>
+        </div>
+        <p className="px-5 pt-1 text-[13px] text-fg2">{G ? `${DIFF[1]} · ${G.label.toLowerCase().replace(' game', '')} · ${G.E.length} items, ${G.R.length} rules` : 'Medium'}</p>
+        <div className="graph mx-5 mt-4 rounded-xl px-4 py-5" style={{ border: '1px solid rgb(var(--line) / 0.08)' }}>
+          <div className="flex min-h-[40px] flex-wrap gap-2">
+            {G ? G.E.map((e, i) => <Tile key={i} ch={e[0]} className="h-10 w-10 text-[17px]" />) : Array.from({ length: 6 }, (_, i) => <span key={i} className="h-10 w-10 rounded-md bg-fg/[0.06]" />)}
           </div>
-          <div className="mt-3 grid grid-cols-7 gap-1">
+          <p className="mt-4 min-h-[20px] text-[14px] leading-5 text-fg2">{G ? G.R[0].s : ''}</p>
+        </div>
+        <div className="p-5">
+          <button className="btn-primary" onClick={() => start({ mode: 'daily', kind: 'mix', diff: 1, seed: hash('daily-' + today()) })}>{done ? 'Replay' : 'Start'}</button>
+        </div>
+      </section>
+
+      <section className="rise card p-5" {...delay(2)}>
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-[15px] font-medium">Daily goal</h2>
+          <span className="font-mono text-[12px] tabular-nums text-fg3">{tx} / {P.goal} XP</span>
+        </div>
+        <Bar value={tx / P.goal} className={tx >= P.goal ? 'bg-good' : 'bg-accent'} h="h-1.5 mt-3" />
+        <div className="mt-4 flex items-end justify-between">
+          <div className="flex gap-1.5">
             {week.map((d, i) => (
               <div key={i} className="flex flex-col items-center gap-1">
-                <span className={`grid h-6 w-6 place-items-center rounded-full ${d.on ? 'bg-amber-400 text-white shadow-[0_0_10px_rgba(245,158,11,.6)]' : 'bg-stone-900/5 dark:bg-white/10'} ${d.now ? 'ring-2 ring-clay-500 ring-offset-2 ring-offset-white dark:ring-offset-[#1c1a18]' : ''}`}>
-                  {d.on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-                </span>
-                <span className="text-[10px] font-medium text-stone-400">{d.l}</span>
+                <span className={`h-5 w-5 rounded-[5px] ${d.on ? 'bg-fg' : 'bg-fg/[0.07]'}`} style={d.now && !d.on ? { boxShadow: 'inset 0 0 0 1.5px rgb(var(--fg) / 0.35)' } : undefined} />
+                <span className={`text-[11px] ${d.now ? 'text-fg' : 'text-fg3'}`}>{d.l}</span>
               </div>
             ))}
           </div>
+          <span className="text-[13px] text-fg2">{st ? `${st}-day streak` : 'No streak yet'}</span>
         </div>
       </section>
 
-      <div className="rise" style={{ animationDelay: '100ms' }}>
-        <div className="relative rounded-[30px]">
-          <button onClick={() => start({ mode: 'daily', kind: 'mix', diff: 1, seed: hash('daily-' + today()) })}
-            className="card liquid relative block w-full overflow-hidden rounded-[30px] p-5 text-left">
-            <div className="relative flex items-start justify-between">
-              <div>
-                <p className="flex items-center gap-1.5 text-xs font-medium text-clay-600 dark:text-clay-300"><Sparkles className="h-3.5 w-3.5" />Daily puzzle · {now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</p>
-                <h3 className="mt-1.5 text-2xl font-bold tracking-tight">{done ? 'Solved today' : "Today's game"}</h3>
-                <p className="mt-1 max-w-[16rem] text-sm text-stone-500 dark:text-stone-400">{done ? 'Replay any time, without the bonus.' : 'Medium · the same game for everyone today · 2× XP'}</p>
-              </div>
-              <div className="text-6xl font-bold leading-none tracking-tighter text-stone-900/85 tabular-nums dark:text-white/85">{now.getDate()}</div>
-            </div>
-            <div className="relative mt-6 flex items-center justify-between">
-              <span className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-clay-500 px-4 py-2 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.45),0_8px_20px_-10px_rgba(217,119,87,.8)]">{done ? 'Replay' : 'Start'} <ArrowRight className="h-4 w-4" /></span>
-              {done && <span className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 ring-1 ring-emerald-500/30 dark:text-emerald-300"><Check className="h-3.5 w-3.5" />Solved</span>}
-            </div>
-          </button>
-        </div>
-      </div>
-
-      <section className="rise card relative overflow-hidden p-5" style={{ animationDelay: '150ms' }}>
-        <div className="relative">
-          <div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-clay-500 text-white shadow-[0_6px_16px_-4px_rgba(217,119,87,.7)]"><Inf className="h-[18px] w-[18px]" /></span><h3 className="text-lg font-bold tracking-tight">Endless</h3></div>
-          <p className="mt-2 max-w-[13rem] text-sm text-stone-500 dark:text-stone-400">Ordering, grouping and assignment games, back to back.</p>
-          <Segmented className="mt-4" options={[[0, 'Easy'], [1, 'Medium'], [2, 'Hard']]} value={P.ediff} onChange={(v) => setP({ ...P, ediff: v })} />
-          <button className="btn-accent mt-3" onClick={() => start({ mode: 'endless', kind: 'mix', diff: P.ediff })}>Start endless <ArrowRight className="h-4 w-4" /></button>
-        </div>
+      <section className="rise card p-5" {...delay(3)}>
+        <h2 className="text-[17px] font-medium">Endless</h2>
+        <p className="mt-1 text-[14px] text-fg2">Ordering, grouping and assignment games, one after another</p>
+        <Segmented className="mt-4" options={[[0, 'Easy'], [1, 'Medium'], [2, 'Hard']]} value={P.ediff} onChange={(v) => setP({ ...P, ediff: v })} />
+        <button className="btn-secondary mt-3" onClick={() => start({ mode: 'endless', kind: 'mix', diff: P.ediff })}>Start endless</button>
       </section>
 
       {P.mist.length > 0 && (
-        <button className="rise" style={{ animationDelay: '200ms' }} onClick={() => start({ mode: 'review' })} className="card relative flex w-full items-center gap-4 overflow-hidden p-4 text-left">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-rose-500 text-white shadow-[0_8px_20px_-6px_rgba(244,63,94,.7)]"><RotateCcw className="h-5 w-5" /></span>
-          <div className="flex-1"><div className="text-[15px] font-semibold">Review mistakes</div><div className="text-sm text-stone-500 dark:text-stone-400">Replay questions you missed</div></div>
-          <span className="rounded-full bg-rose-500 px-2.5 py-0.5 text-xs font-bold tabular-nums text-white shadow-[0_0_12px_rgba(244,63,94,.7)]">{P.mist.length}</span>
+        <button className="rise card press flex w-full items-center gap-3 px-5 py-4 text-left" {...delay(4)} onClick={() => start({ mode: 'review' })}>
+          <RotateCcw className="h-[18px] w-[18px] text-fg3" strokeWidth={1.5} />
+          <span className="flex-1 text-[15px]">Review mistakes</span>
+          <span className="font-mono text-[12px] tabular-nums text-fg3">{P.mist.length}</span>
+          <ChevronRight className="h-4 w-4 text-fg3" strokeWidth={1.5} />
         </button>
       )}
 
-      <section className="rise card relative overflow-hidden p-4" style={{ animationDelay: '250ms' }}>
-        <div className="absolute inset-y-0 left-0 w-1 bg-amber-400" />
-        <div className="relative flex gap-3 pl-1">
-          <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,.7)]" />
-          <div><p className="label">Strategy note</p><p className="mt-1 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">{tip}</p></div>
-        </div>
+      <section className="rise card p-5" {...delay(5)}>
+        <p className="label">Strategy note</p>
+        <p className="mt-1.5 text-[15px] leading-[22px] text-fg">{tip}</p>
       </section>
 
-      <div className="rise grid grid-cols-3 gap-3" style={{ animationDelay: '300ms' }}>
-        {[[Gamepad2, P.games, '', 'Games', 'bg-clay-500'], [Target, acc, P.ans ? '%' : '', 'Accuracy', 'bg-emerald-500'], [Trophy, P.best, '', 'Best run', 'bg-amber-400']].map(([I, v, suf, l, g]) => (
-          <div key={l} className="card p-3 text-center">
-            <span className={`mx-auto grid h-8 w-8 place-items-center rounded-lg ${g} text-white`}><I className="h-4 w-4" /></span>
-            <div className="mt-2 text-xl font-bold tracking-tight">{l === 'Accuracy' && !P.ans ? '—' : <Ticker value={v} suffix={suf} />}</div>
-            <div className="label mt-0.5">{l}</div>
+      <section className="rise card grid grid-cols-3" {...delay(6)}>
+        {[[P.games, 'Games'], [acc, 'Accuracy'], [P.best, 'Best run']].map(([v, l], i) => (
+          <div key={l} className="px-4 py-4" style={i ? { borderLeft: '1px solid rgb(var(--line) / 0.08)' } : undefined}>
+            <div className="text-[22px] font-medium tabular-nums leading-none">{v}</div>
+            <div className="label mt-1.5">{l}</div>
           </div>
         ))}
-      </div>
+      </section>
     </div>
   );
 }
