@@ -15,7 +15,7 @@ function useTheme(theme) {
       const dark = theme === 'dark' || (theme === 'system' && mq.matches);
       document.documentElement.classList.toggle('dark', dark);
       document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#07070c' : '#fafaf9'));
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#1c1a18' : '#f4f1ea'));
     };
     apply(); mq.addEventListener?.('change', apply);
     return () => mq.removeEventListener?.('change', apply);
@@ -30,7 +30,7 @@ class Guard extends React.Component {
     return (
       <div className="pt-safe mx-auto flex min-h-[100dvh] max-w-md flex-col items-center justify-center px-6 text-center">
         <h1 className="text-2xl font-bold">Something went wrong</h1>
-        <p className="mt-2 text-zinc-500">That game hit a snag. Your progress is safe.</p>
+        <p className="mt-2 text-stone-500">That game hit a snag. Your progress is safe.</p>
         <button className="btn-accent mt-6" onClick={() => { this.setState({ err: null }); this.props.onReset(); }}>Back to home</button>
       </div>
     );
@@ -66,9 +66,9 @@ export default function App() {
                   <span className="text-[15px] font-bold tracking-tight">Logic Arcade</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="chip"><Flame className={`h-3.5 w-3.5 ${st ? 'text-amber-500 drop-shadow-[0_0_4px_rgba(245,158,11,.8)]' : 'text-zinc-400'}`} />{st}</span>
-                  <span className="chip"><Zap className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" /><Ticker value={P.xp} /></span>
-                  <span className="chip bg-indigo-500 text-white ring-0">Lv {l.L}</span>
+                  <span className="chip"><Flame className={`h-3.5 w-3.5 ${st ? 'text-amber-500 drop-shadow-[0_0_4px_rgba(245,158,11,.8)]' : 'text-stone-400'}`} />{st}</span>
+                  <span className="chip"><Zap className="h-3.5 w-3.5 text-clay-500 dark:text-clay-400" /><Ticker value={P.xp} /></span>
+                  <span className="chip bg-clay-500 text-white ring-0">Lv {l.L}</span>
                 </div>
               </div>
             </header>
@@ -83,8 +83,8 @@ export default function App() {
               <div className="glass glass-blur mx-auto mb-3 grid h-[62px] max-w-[17rem] grid-cols-2 rounded-full p-1.5">
                 {[['home', 'Play', HomeIcon], ['progress', 'Progress', BarChart3]].map(([id, label, I]) => (
                   <button key={id} onClick={() => { sfx('tap', P.sound); setTab(id); window.scrollTo({ top: 0 }); }} aria-current={tab === id}
-                    className={`liquid relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors ${tab === id ? 'text-indigo-600 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
-                    {tab === id && <motion.span layoutId="tabpill" className="absolute inset-0 rounded-full bg-zinc-900/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,.6)] dark:bg-white/15 dark:shadow-[inset_0_1px_0_rgba(255,255,255,.25)]" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+                    className={`liquid relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors ${tab === id ? 'text-clay-600 dark:text-white' : 'text-stone-500 dark:text-stone-400'}`}>
+                    {tab === id && <motion.span layoutId="tabpill" className="absolute inset-0 rounded-full bg-stone-900/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,.6)] dark:bg-white/15 dark:shadow-[inset_0_1px_0_rgba(255,255,255,.25)]" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
                     <I className="relative h-5 w-5" strokeWidth={2.2} /><span className="relative">{label}</span>
                   </button>
                 ))}

@@ -17,18 +17,18 @@ export default function Progress({ P, setP, toast }) {
       <section className="card relative overflow-hidden p-5">
         <div className="tex-contour pointer-events-none absolute inset-0 opacity-90" />
         <div className="relative flex items-center gap-5">
-        <Ring value={l.into / l.need} size={92} stroke={9}><div className="text-center leading-none"><div className="text-3xl font-bold tabular-nums">{l.L}</div><div className="mt-0.5 text-[10px] text-zinc-500">level</div></div></Ring>
+        <Ring value={l.into / l.need} size={92} stroke={9}><div className="text-center leading-none"><div className="text-3xl font-bold tabular-nums">{l.L}</div><div className="mt-0.5 text-[10px] text-stone-500">level</div></div></Ring>
         <div className="min-w-0 flex-1">
           <p className="label">Rank</p>
           <p className="text-xl font-bold tracking-tight">{l.rank}</p>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{l.need - l.into} XP to level {l.L + 1}</p>
+          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{l.need - l.into} XP to level {l.L + 1}</p>
         </div>
         </div>
         <PixelBand className="relative mt-5" />
       </section>
 
       <div className="grid grid-cols-2 gap-3">
-        {[[Flame, curStreak(P), 'Day streak', 'bg-amber-400', ''], [Zap, P.xp, 'Total XP', 'bg-indigo-500', ''], [Gamepad2, P.games, 'Games played', 'bg-sky-400', ''], [Target, acc, 'Accuracy', 'bg-emerald-500', '%']].map(([I, v, t, g, suf], i) => (
+        {[[Flame, curStreak(P), 'Day streak', 'bg-amber-400', ''], [Zap, P.xp, 'Total XP', 'bg-clay-500', ''], [Gamepad2, P.games, 'Games played', 'bg-clay-400', ''], [Target, acc, 'Accuracy', 'bg-emerald-500', '%']].map(([I, v, t, g, suf], i) => (
           <div key={t} style={{ animationDelay: `${i * 50}ms` }} className="rise card flex items-center gap-3 p-4"><span className={`grid h-9 w-9 place-items-center rounded-xl ${g} text-white shadow-lg`}><I className="h-[18px] w-[18px]" /></span><div><div className="text-xl font-bold tracking-tight">{t === 'Accuracy' && !P.ans ? '—' : <Ticker value={v} suffix={suf} />}</div><div className="label">{t}</div></div></div>
         ))}
       </div>
@@ -38,9 +38,9 @@ export default function Progress({ P, setP, toast }) {
         <div className="mt-4 grid h-36 grid-cols-7 items-end gap-2">
           {days.map((d, i) => (
             <div key={i} className="flex h-full flex-col items-center justify-end gap-1.5">
-              <span className="text-[10px] font-medium tabular-nums text-zinc-400">{d.v || ''}</span>
-              <div className={`w-full max-w-[28px] rounded-md ${d.now ? 'bg-indigo-600 shadow-[0_0_16px_rgba(168,85,247,.6)]' : 'bg-indigo-500/40'}`} style={{ height: `${Math.max(4, (100 * d.v) / mx)}%`, transformOrigin: 'bottom', animation: `grow .6s ${i * 40}ms cubic-bezier(.2,.8,.2,1) both` }} />
-              <span className={`text-[11px] font-medium ${d.now ? 'text-zinc-900 dark:text-white' : 'text-zinc-400'}`}>{d.l}</span>
+              <span className="text-[10px] font-medium tabular-nums text-stone-400">{d.v || ''}</span>
+              <div className={`w-full max-w-[28px] rounded-md ${d.now ? 'bg-clay-600 shadow-[0_0_16px_rgba(229,168,143,.6)]' : 'bg-clay-500/40'}`} style={{ height: `${Math.max(4, (100 * d.v) / mx)}%`, transformOrigin: 'bottom', animation: `grow .6s ${i * 40}ms cubic-bezier(.2,.8,.2,1) both` }} />
+              <span className={`text-[11px] font-medium ${d.now ? 'text-stone-900 dark:text-white' : 'text-stone-400'}`}>{d.l}</span>
             </div>
           ))}
         </div>
@@ -53,7 +53,7 @@ export default function Progress({ P, setP, toast }) {
             const [c, t] = P.cat[k] || [0, 0], pc = t ? c / t : 0;
             return (
               <div key={k}>
-                <div className="mb-1.5 flex justify-between text-[13px]"><span>{n}</span><span className="tabular-nums text-zinc-500">{t ? `${Math.round(pc * 100)}% · ${t}` : '—'}</span></div>
+                <div className="mb-1.5 flex justify-between text-[13px]"><span>{n}</span><span className="tabular-nums text-stone-500">{t ? `${Math.round(pc * 100)}% · ${t}` : '—'}</span></div>
                 <Bar value={pc} className="bg-emerald-500" />
               </div>
             );
@@ -68,16 +68,16 @@ export default function Progress({ P, setP, toast }) {
             const on = !!P.ach[id];
             return (
               <div key={id} className="text-center">
-                <span className={`mx-auto grid h-12 w-12 place-items-center rounded-full ${on ? 'bg-amber-300 text-white shadow-[0_0_18px_rgba(245,158,11,.55)]' : 'bg-zinc-900/5 text-zinc-300 dark:bg-white/[0.06] dark:text-zinc-600'}`}><Icon name={ic} className="h-5 w-5" /></span>
-                <p className={`mt-2 text-[12px] font-semibold leading-tight ${on ? '' : 'text-zinc-400'}`}>{n}</p>
-                <p className="mt-0.5 text-[11px] leading-tight text-zinc-400">{d}</p>
+                <span className={`mx-auto grid h-12 w-12 place-items-center rounded-full ${on ? 'bg-amber-300 text-white shadow-[0_0_18px_rgba(245,158,11,.55)]' : 'bg-stone-900/5 text-stone-300 dark:bg-white/[0.06] dark:text-stone-600'}`}><Icon name={ic} className="h-5 w-5" /></span>
+                <p className={`mt-2 text-[12px] font-semibold leading-tight ${on ? '' : 'text-stone-400'}`}>{n}</p>
+                <p className="mt-0.5 text-[11px] leading-tight text-stone-400">{d}</p>
               </div>
             );
           })}
         </div>
       </section>
 
-      <section className="card divide-y divide-zinc-900/5 px-5 dark:divide-white/10">
+      <section className="card divide-y divide-stone-900/5 px-5 dark:divide-white/10">
         <div className="flex items-center justify-between gap-4 py-4"><span className="text-[15px]">Theme</span><Segmented className="w-52" options={[['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']]} value={P.theme || 'dark'} onChange={(v) => setP({ ...P, theme: v })} /></div>
         <div className="flex items-center justify-between py-4"><span className="text-[15px]">Sound effects</span><Toggle on={P.sound} onChange={(v) => setP({ ...P, sound: v })} label="Sound effects" /></div>
         <div className="flex items-center justify-between gap-4 py-4"><span className="text-[15px]">Daily XP goal</span><Segmented className="w-44" options={[[20, '20'], [30, '30'], [50, '50']]} value={P.goal} onChange={(v) => setP({ ...P, goal: v })} /></div>
@@ -86,7 +86,7 @@ export default function Progress({ P, setP, toast }) {
 
       <Sheet open={reset} onClose={() => setReset(false)} label="Reset progress">
         <h2 className="text-xl font-semibold tracking-tight">Reset all progress?</h2>
-        <p className="mt-1.5 text-[15px] text-zinc-500 dark:text-zinc-400">XP, streaks, badges, stats and your mistake list go back to zero. This can’t be undone.</p>
+        <p className="mt-1.5 text-[15px] text-stone-500 dark:text-stone-400">XP, streaks, badges, stats and your mistake list go back to zero. This can’t be undone.</p>
         <div className="mt-6 grid gap-2.5">
           <button className="btn-primary" onClick={() => setReset(false)}>Keep my progress</button>
           <button className="btn-bad" onClick={() => { setP({ ...defaults(), sound: P.sound, theme: P.theme }); setReset(false); toast('Progress reset'); }}>Reset everything</button>
