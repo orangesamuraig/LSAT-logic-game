@@ -46,8 +46,8 @@ export default function App() {
           </motion.div>
         ) : (
           <motion.div key="main" className="min-h-[100dvh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.2 }}>
-            <header className="pt-safe sticky top-0 z-20 bg-stone-50/70 backdrop-blur-xl dark:bg-[#07070c]/70">
-              <div className="mx-auto flex h-14 max-w-md items-center justify-between px-5">
+            <header className="pt-safe sticky top-0 z-20 px-3">
+              <div className="glass mx-auto mt-2 flex h-14 max-w-md items-center justify-between rounded-full pl-3 pr-2">
                 <div className="flex items-center gap-2.5">
                   <motion.div whileTap={{ rotate: -12, scale: 0.9 }} className="drop-shadow-[0_4px_12px_rgba(99,102,241,.55)]"><Logo className="h-8 w-8" /></motion.div>
                   <span className="text-[15px] font-bold tracking-tight">Logic Arcade</span>
@@ -55,25 +55,23 @@ export default function App() {
                 <div className="flex items-center gap-2">
                   <span className="chip"><Flame className={`h-3.5 w-3.5 ${st ? 'text-amber-500 drop-shadow-[0_0_4px_rgba(245,158,11,.8)]' : 'text-zinc-400'}`} />{st}</span>
                   <span className="chip"><Zap className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" /><Ticker value={P.xp} /></span>
-                  <span className="chip bg-gradient-to-br from-indigo-500 to-violet-600 text-white ring-0 dark:bg-gradient-to-br">Lv {l.L}</span>
+                  <span className="chip bg-indigo-500 text-white ring-0">Lv {l.L}</span>
                 </div>
               </div>
             </header>
 
             <main className="mx-auto max-w-md px-5">
-              <AnimatePresence mode="wait">
-                <motion.div key={tab} initial={{ opacity: 0, x: tab === 'home' ? -24 : 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: tab === 'home' ? -24 : 24 }} transition={{ type: 'spring', stiffness: 320, damping: 30 }}>
-                  {tab === 'home' ? <Home P={P} setP={setP} start={start} /> : <Progress P={P} setP={setP} toast={toast} />}
-                </motion.div>
-              </AnimatePresence>
+              <motion.div key={tab} initial={{ opacity: 0, x: tab === 'home' ? -24 : 24 }} animate={{ opacity: 1, x: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 30 }}>
+                {tab === 'home' ? <Home P={P} setP={setP} start={start} /> : <Progress P={P} setP={setP} toast={toast} />}
+              </motion.div>
             </main>
 
             <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 px-5">
-              <div className="mx-auto mb-3 grid h-16 max-w-xs grid-cols-2 rounded-2xl bg-white/75 p-1.5 shadow-lift ring-1 ring-black/5 backdrop-blur-xl dark:bg-white/[0.07] dark:ring-white/10">
+              <div className="glass mx-auto mb-3 grid h-[62px] max-w-[17rem] grid-cols-2 rounded-full p-1.5">
                 {[['home', 'Play', HomeIcon], ['progress', 'Progress', BarChart3]].map(([id, label, I]) => (
                   <button key={id} onClick={() => { sfx('tap', P.sound); setTab(id); window.scrollTo({ top: 0 }); }} aria-current={tab === id}
-                    className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition-colors ${tab === id ? 'text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
-                    {tab === id && <motion.span layoutId="tabpill" className="absolute inset-0 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-[0_8px_20px_-6px_rgba(99,102,241,.8)]" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+                    className={`liquid relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors ${tab === id ? 'text-indigo-600 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
+                    {tab === id && <motion.span layoutId="tabpill" className="absolute inset-0 rounded-full bg-zinc-900/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,.6)] dark:bg-white/15 dark:shadow-[inset_0_1px_0_rgba(255,255,255,.25)]" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
                     <I className="relative h-5 w-5" strokeWidth={2.2} /><span className="relative">{label}</span>
                   </button>
                 ))}

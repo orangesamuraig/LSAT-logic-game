@@ -15,7 +15,7 @@
 
 <p align="center">
   <img src="screenshots/home.png" width="180" alt="Home screen with the daily goal, daily puzzle and endless mode">
-  <img src="screenshots/question.png" width="180" alt="Game intro with the setup and rules">
+  <img src="screenshots/question.png" width="180" alt="A question with the rules on screen">
   <img src="screenshots/feedback.png" width="180" alt="Feedback after a wrong answer, with explanations">
   <img src="screenshots/sketch.png" width="180" alt="The sketch board for a grouping game">
   <img src="screenshots/results.png" width="180" alt="Session results with XP, accuracy and new badges">
@@ -62,7 +62,7 @@ Easy, Medium and Hard differ in the number of items and rules and in how tightly
 - **Progress.** XP, levels and ranks (Rookie up to 180 Legend), a daily XP goal, day streaks, a weekly chart, accuracy by question type and 12 badges.
 - **Strategy notes.** A new logic-games tip on the home screen each day.
 - **Low stress.** No timer and no lives. Leave any session at any time.
-- **Look and feel.** Dark by default with Light and Auto themes, a moving aurora background, film grain, fluted-glass and blueprint textures, tilt-to-touch cards, confetti, ripples and spring animations throughout.
+- **Look and feel.** An iOS-style Liquid Glass interface: frosted translucent cards, a floating glass tab bar and header, capsule buttons with a soft squish on press, Apple's system font, and Dark, Light or Auto themes. Spring animations, confetti, ripples and subtle textures throughout.
 
 ## Put it on your iPhone (full screen)
 
@@ -75,7 +75,7 @@ Progress (XP, streaks, badges, stats and your mistake list) is saved on your dev
 ## Tech stack
 
 - **React 18** for the interface
-- **Tailwind CSS 3** for styling, with light and dark themes
+- **Tailwind CSS 3** for styling, with a Liquid Glass look and light and dark themes
 - **Framer Motion** for animation, **Lucide** for icons, **canvas-confetti** for celebrations
 - **Vite** for development and builds
 

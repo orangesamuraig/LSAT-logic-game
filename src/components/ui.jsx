@@ -29,7 +29,7 @@ export function Sheet({ open, onClose, children, label }) {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} />}
       {open && (
           <motion.div key="panel" role="dialog" aria-label={label}
-            className="pb-safe fixed inset-x-0 bottom-0 z-50 max-h-[88vh] overflow-y-auto rounded-t-3xl bg-white shadow-lift ring-1 ring-black/5 dark:bg-[#111119] dark:ring-white/10"
+            className="pb-safe fixed inset-x-0 bottom-0 z-50 max-h-[88vh] overflow-y-auto glass rounded-t-[32px] !bg-white/80 dark:!bg-[#15161c]/80"
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 32, stiffness: 380 }}>
             <div className="mx-auto max-w-md px-5 pb-6 pt-3">
               <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-zinc-200 dark:bg-white/15" />
@@ -43,11 +43,11 @@ export function Sheet({ open, onClose, children, label }) {
 
 export function Segmented({ options, value, onChange, className = '' }) {
   return (
-    <div className={`grid gap-1 rounded-xl bg-zinc-900/5 p-1 dark:bg-white/[0.06] ${className}`} style={{ gridTemplateColumns: `repeat(${options.length},minmax(0,1fr))` }}>
+    <div className={`grid gap-1 rounded-full bg-zinc-900/[0.06] p-1 dark:bg-white/[0.07] ${className}`} style={{ gridTemplateColumns: `repeat(${options.length},minmax(0,1fr))` }}>
       {options.map(([v, label]) => (
         <button key={v} onClick={() => onChange(v)} aria-pressed={value === v}
-          className={`relative h-9 rounded-lg text-[13px] font-semibold transition ${value === v ? 'text-zinc-900 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
-          {value === v && <motion.span layoutId={`seg-${options.map((o) => o[0]).join()}`} className="absolute inset-0 rounded-lg bg-white shadow-card dark:bg-white/15" transition={{ type: 'spring', damping: 30, stiffness: 400 }} />}
+          className={`liquid relative h-9 rounded-full text-[13px] font-semibold ${value === v ? 'text-zinc-900 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
+          {value === v && <motion.span layoutId={`seg-${options.map((o) => o[0]).join()}`} className="absolute inset-0 rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,.12),inset_0_1px_0_#fff] dark:bg-white/20 dark:shadow-[inset_0_1px_0_rgba(255,255,255,.3)]" transition={{ type: 'spring', damping: 30, stiffness: 400 }} />}
           <span className="relative">{label}</span>
         </button>
       ))}
@@ -64,7 +64,7 @@ export function Toggle({ on, onChange, label }) {
   );
 }
 
-export function Ring({ value, size = 64, stroke = 7, colors = ['#6366f1', '#a855f7', '#22d3ee'], track = 'text-zinc-900/5 dark:text-white/10', children }) {
+export function Ring({ value, size = 64, stroke = 7, colors = ['#6366f1', '#6366f1'], track = 'text-zinc-900/5 dark:text-white/10', children }) {
   const r = (size - stroke) / 2, C = 2 * Math.PI * r, id = React.useId().replace(/:/g, '');
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
@@ -84,7 +84,7 @@ export function Ring({ value, size = 64, stroke = 7, colors = ['#6366f1', '#a855
   );
 }
 
-export function Bar({ value, className = 'bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400', h = 'h-1.5', glow = false }) {
+export function Bar({ value, className = 'bg-indigo-500', h = 'h-1.5', glow = false }) {
   return (
     <div className={`${h} w-full overflow-hidden rounded-full bg-zinc-900/5 dark:bg-white/10`}>
       <motion.div className={`relative h-full rounded-full ${className} ${glow ? 'shadow-[0_0_12px_rgba(52,211,153,.8)]' : ''}`} initial={{ width: 0 }} animate={{ width: `${Math.min(100, value * 100)}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
@@ -180,7 +180,7 @@ export function AsciiField({ cols = 46, rows = 12, className = '' }) {
 /* Pixel mosaic band */
 export function PixelBand({ cols = 28, rows = 4, className = '' }) {
   const cells = React.useMemo(() => {
-    const pal = ['#6366f1', '#8b5cf6', '#a855f7', '#22d3ee', '#f59e0b', '#10b981'];
+    const pal = ['#6366f1'];
     let s = 7; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
     return Array.from({ length: cols * rows }, (_, i) => ({ c: pal[Math.floor(r() * pal.length)], o: (0.15 + r() * 0.85) * (1 - (i % cols) / cols * 0.8) }));
   }, [cols, rows]);

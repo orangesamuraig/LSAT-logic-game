@@ -28,8 +28,8 @@ export default function Progress({ P, setP, toast }) {
       </section>
 
       <div className="grid grid-cols-2 gap-3">
-        {[[Flame, curStreak(P), 'Day streak', 'from-amber-400 to-orange-500', ''], [Zap, P.xp, 'Total XP', 'from-indigo-500 to-violet-600', ''], [Gamepad2, P.games, 'Games played', 'from-sky-400 to-cyan-500', ''], [Target, acc, 'Accuracy', 'from-emerald-500 to-teal-400', '%']].map(([I, v, t, g, suf], i) => (
-          <motion.div key={t} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }} className="card flex items-center gap-3 p-4"><span className={`grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br ${g} text-white shadow-lg`}><I className="h-[18px] w-[18px]" /></span><div><div className="text-xl font-bold tracking-tight">{t === 'Accuracy' && !P.ans ? '—' : <Ticker value={v} suffix={suf} />}</div><div className="label">{t}</div></div></motion.div>
+        {[[Flame, curStreak(P), 'Day streak', 'bg-amber-400', ''], [Zap, P.xp, 'Total XP', 'bg-indigo-500', ''], [Gamepad2, P.games, 'Games played', 'bg-sky-400', ''], [Target, acc, 'Accuracy', 'bg-emerald-500', '%']].map(([I, v, t, g, suf], i) => (
+          <motion.div key={t} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }} className="card flex items-center gap-3 p-4"><span className={`grid h-9 w-9 place-items-center rounded-xl ${g} text-white shadow-lg`}><I className="h-[18px] w-[18px]" /></span><div><div className="text-xl font-bold tracking-tight">{t === 'Accuracy' && !P.ans ? '—' : <Ticker value={v} suffix={suf} />}</div><div className="label">{t}</div></div></motion.div>
         ))}
       </div>
 
@@ -39,7 +39,7 @@ export default function Progress({ P, setP, toast }) {
           {days.map((d, i) => (
             <div key={i} className="flex h-full flex-col items-center justify-end gap-1.5">
               <span className="text-[10px] font-medium tabular-nums text-zinc-400">{d.v || ''}</span>
-              <motion.div className={`w-full max-w-[28px] rounded-md ${d.now ? 'bg-gradient-to-t from-indigo-600 to-fuchsia-400 shadow-[0_0_16px_rgba(168,85,247,.6)]' : 'bg-gradient-to-t from-indigo-500/40 to-violet-400/40'}`}
+              <motion.div className={`w-full max-w-[28px] rounded-md ${d.now ? 'bg-indigo-600 shadow-[0_0_16px_rgba(168,85,247,.6)]' : 'bg-indigo-500/40'}`}
                 initial={{ height: 0 }} animate={{ height: `${Math.max(4, (100 * d.v) / mx)}%` }} transition={{ duration: 0.6, delay: i * 0.03, ease: [0.2, 0.8, 0.2, 1] }} />
               <span className={`text-[11px] font-medium ${d.now ? 'text-zinc-900 dark:text-white' : 'text-zinc-400'}`}>{d.l}</span>
             </div>
@@ -55,7 +55,7 @@ export default function Progress({ P, setP, toast }) {
             return (
               <div key={k}>
                 <div className="mb-1.5 flex justify-between text-[13px]"><span>{n}</span><span className="tabular-nums text-zinc-500">{t ? `${Math.round(pc * 100)}% · ${t}` : '—'}</span></div>
-                <Bar value={pc} className="bg-gradient-to-r from-emerald-500 to-teal-300" />
+                <Bar value={pc} className="bg-emerald-500" />
               </div>
             );
           })}
@@ -69,7 +69,7 @@ export default function Progress({ P, setP, toast }) {
             const on = !!P.ach[id];
             return (
               <div key={id} className="text-center">
-                <span className={`mx-auto grid h-12 w-12 place-items-center rounded-full ${on ? 'bg-gradient-to-br from-amber-300 to-orange-500 text-white shadow-[0_0_18px_rgba(245,158,11,.55)]' : 'bg-zinc-900/5 text-zinc-300 dark:bg-white/[0.06] dark:text-zinc-600'}`}><Icon name={ic} className="h-5 w-5" /></span>
+                <span className={`mx-auto grid h-12 w-12 place-items-center rounded-full ${on ? 'bg-amber-300 text-white shadow-[0_0_18px_rgba(245,158,11,.55)]' : 'bg-zinc-900/5 text-zinc-300 dark:bg-white/[0.06] dark:text-zinc-600'}`}><Icon name={ic} className="h-5 w-5" /></span>
                 <p className={`mt-2 text-[12px] font-semibold leading-tight ${on ? '' : 'text-zinc-400'}`}>{n}</p>
                 <p className="mt-0.5 text-[11px] leading-tight text-zinc-400">{d}</p>
               </div>

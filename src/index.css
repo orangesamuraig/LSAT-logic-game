@@ -6,41 +6,49 @@
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
-  body { @apply bg-stone-50 text-zinc-900 antialiased dark:bg-[#07070c] dark:text-zinc-100; overscroll-behavior-y: none; font-feature-settings: 'cv11', 'ss01'; }
+  body { @apply bg-[#eef0f6] text-zinc-900 antialiased dark:bg-[#05060a] dark:text-zinc-100; overscroll-behavior-y: none; font-feature-settings: 'cv11', 'ss01'; }
   button { -webkit-user-select: none; user-select: none; }
 }
 
 @layer components {
-  .card { @apply rounded-2xl bg-white/75 shadow-card ring-1 ring-zinc-900/5 dark:bg-white/[0.045] dark:shadow-none dark:ring-white/[0.08]; }
-  .btn { @apply relative inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl px-5 text-[15px] font-semibold transition active:scale-[.97] disabled:cursor-default disabled:opacity-40 disabled:active:scale-100; }
-  .btn-primary { @apply btn bg-zinc-900 text-white dark:bg-white dark:text-zinc-900; }
-  .btn-accent { @apply btn shine text-white shadow-[0_10px_30px_-10px_rgba(99,102,241,.8)]; background-image: linear-gradient(135deg, #6366f1, #8b5cf6 55%, #a855f7); }
-  .btn-ok { @apply btn shine bg-emerald-500 text-white shadow-[0_10px_30px_-10px_rgba(16,185,129,.8)]; }
-  .btn-bad { @apply btn bg-rose-500 text-white shadow-[0_10px_30px_-10px_rgba(244,63,94,.7)]; }
-  .btn-ghost { @apply btn bg-zinc-900/5 text-zinc-900 dark:bg-white/[0.07] dark:text-zinc-100; }
-  .chip { @apply inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[13px] font-semibold tabular-nums shadow-card ring-1 ring-zinc-900/5 dark:bg-white/[0.06] dark:shadow-none dark:ring-white/10; }
-  .label { @apply text-xs font-medium text-zinc-500 dark:text-zinc-400; }
+  /* Liquid Glass surfaces */
+  .glass { position: relative; background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255,255,255,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.25), 0 8px 28px -12px rgba(30,30,60,.25); }
+  .dark .glass { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.04), 0 10px 30px -12px rgba(0,0,0,.6); }
+  .glass::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 38%); opacity: .55; }
+  .dark .glass::before { opacity: .35; }
+  .card { @apply glass rounded-[26px]; }
+  .liquid { transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+  .liquid:active { transform: scale(.965, .94); transition-duration: .12s; }
+  .btn { @apply liquid relative inline-flex h-[52px] w-full items-center justify-center gap-2 overflow-hidden rounded-full px-6 text-[16px] font-semibold disabled:cursor-default disabled:opacity-40; }
+  .btn-primary { @apply btn bg-zinc-900 text-white dark:bg-white dark:text-zinc-900; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 8px 20px -10px rgba(0,0,0,.5); }
+  .btn-accent { @apply btn bg-indigo-500 text-white; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 6px rgba(0,0,0,.12), 0 10px 26px -12px rgba(79,70,229,.8); }
+  .btn-ok { @apply btn bg-emerald-500 text-white; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 10px 26px -12px rgba(16,185,129,.8); }
+  .btn-bad { @apply btn bg-rose-500 text-white; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 10px 26px -12px rgba(244,63,94,.7); }
+  .btn-ghost { @apply btn glass text-zinc-900 dark:text-zinc-100; }
+  .chip { @apply glass inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-semibold tabular-nums; }
+  .label { @apply text-[13px] font-medium text-zinc-500 dark:text-zinc-400; }
   .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
   .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .text-grad { @apply bg-clip-text text-transparent; background-image: linear-gradient(100deg, #6366f1, #a855f7 45%, #f59e0b); }
-  .dark .text-grad { background-image: linear-gradient(100deg, #a5b4fc, #e879f9 45%, #fcd34d); }
+  .text-grad { @apply text-zinc-900 dark:text-white; }
 
-  /* sweeping highlight */
+/* sweeping highlight */
   .shine::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 48%, transparent 66%); transform: translateX(-120%); animation: shine 3.2s ease-in-out infinite; pointer-events: none; }
   /* rotating gradient border */
   .glow-border { position: relative; isolation: isolate; }
-  .glow-border::before { content: ''; position: absolute; inset: -1.5px; border-radius: inherit; z-index: -1; background: conic-gradient(from var(--ang), #6366f1, #22d3ee, #f59e0b, #e879f9, #6366f1); animation: spin-ang 6s linear infinite; }
-  .glow-border::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -2; box-shadow: 0 18px 50px -12px rgba(139,92,246,.6), 0 0 40px -10px rgba(34,211,238,.45); }
+  .glow-border::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; z-index: -1; background: rgba(129,140,248,.35); }
+  .glow-border::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -2; box-shadow: 0 18px 44px -16px rgba(79,70,229,.45); }
 }
 
 /* aurora background: soft gradient orbs, moved with transforms only */
 .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.aurora i { position: absolute; width: 75vmax; height: 75vmax; border-radius: 50%; opacity: .55; will-change: transform; }
+.aurora i { position: absolute; width: 75vmax; height: 75vmax; border-radius: 50%; opacity: .5; animation: none !important; }
 .aurora i:nth-child(1) { left: -30vmax; top: -35vmax; background: radial-gradient(circle, rgba(99,102,241,.55), rgba(99,102,241,0) 62%); animation: drift1 22s ease-in-out infinite alternate; }
 .aurora i:nth-child(2) { right: -35vmax; top: 5vmax; background: radial-gradient(circle, rgba(34,211,238,.35), rgba(34,211,238,0) 62%); animation: drift2 26s ease-in-out infinite alternate; }
 .aurora i:nth-child(3) { left: -10vmax; bottom: -45vmax; background: radial-gradient(circle, rgba(232,121,249,.32), rgba(232,121,249,0) 62%); animation: drift3 30s ease-in-out infinite alternate; }
 .aurora i:nth-child(4) { right: -25vmax; bottom: -30vmax; background: radial-gradient(circle, rgba(245,158,11,.22), rgba(245,158,11,0) 62%); animation: drift1 34s ease-in-out infinite alternate-reverse; }
-html:not(.dark) .aurora i { opacity: .28; }
+html:not(.dark) .aurora i { opacity: .45; }
+.aurora i:nth-child(4) { display: none; }
 .aurora::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(to bottom, #000, transparent 70%); -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%); }
 html:not(.dark) .aurora::after { background-image: radial-gradient(rgba(24,24,27,.07) 1px, transparent 1px); }
 
@@ -85,10 +93,9 @@ html:not(.dark) .grain { opacity: .05; filter: invert(1); }
 /* topographic contour lines */
 .tex-contour { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='240' viewBox='0 0 420 240'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='7'/><feDisplacementMap in='SourceGraphic' scale='60'/></filter><g fill='none' stroke='%238b5cf6' stroke-opacity='.45' stroke-width='1.2' filter='url(%23w)'><circle cx='320' cy='60' r='20'/><circle cx='320' cy='60' r='42'/><circle cx='320' cy='60' r='66'/><circle cx='320' cy='60' r='92'/><circle cx='320' cy='60' r='120'/><circle cx='320' cy='60' r='150'/><circle cx='320' cy='60' r='182'/><circle cx='320' cy='60' r='216'/><circle cx='320' cy='60' r='252'/><circle cx='320' cy='60' r='290'/></g></svg>"); background-size: cover; background-position: right top; }
 /* thermal gradient */
-.tex-thermal { background:
-  radial-gradient(circle at 50% 55%, #fff7ad 0, #fbbf24 12%, #f97316 26%, #e11d48 42%, #7c3aed 62%, transparent 78%); }
+.tex-thermal { background: radial-gradient(circle at 50% 55%, rgba(251,191,36,.7), transparent 65%); }
 /* iridescent sheen */
-.tex-iri { background: conic-gradient(from 210deg, #a5f3fc, #c4b5fd, #f9a8d4, #fde68a, #86efac, #a5f3fc); }
+.tex-iri { background: rgba(255,255,255,.35); }
 /* water ripple rings */
 @keyframes ripple { from { transform: translate(-50%,-50%) scale(.2); opacity: .9; } to { transform: translate(-50%,-50%) scale(1); opacity: 0; } }
 .ripple { position: fixed; width: 220px; height: 220px; border-radius: 50%; pointer-events: none; z-index: 45; border: 2px solid rgba(52,211,153,.8); box-shadow: 0 0 24px rgba(52,211,153,.5), inset 0 0 18px rgba(52,211,153,.35); animation: ripple .9s cubic-bezier(.2,.7,.3,1) forwards; }

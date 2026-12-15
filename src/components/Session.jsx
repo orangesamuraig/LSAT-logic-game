@@ -156,14 +156,14 @@ export default function Session({ opts, P, setP, exit, toast }) {
             <div className="rays absolute inset-0 rounded-full opacity-70 [background:repeating-conic-gradient(from_0deg,rgba(251,191,36,.35)_0deg_10deg,transparent_10deg_30deg)] [mask-image:radial-gradient(circle,#000_25%,transparent_70%)]" />
             <div className="tex-thermal absolute -inset-6 rounded-full opacity-60 blur-2xl" />
             <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', damping: 11, stiffness: 220, delay: 0.1 }}
-              className="tex-iri relative rounded-[26px] p-[3px] shadow-[0_16px_40px_-8px_rgba(245,158,11,.8)]"><div className="grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-white"><Trophy className="h-10 w-10 drop-shadow" /></div></motion.div>
+              className="tex-iri relative rounded-[26px] p-[3px] shadow-[0_16px_40px_-8px_rgba(245,158,11,.8)]"><div className="grid h-20 w-20 place-items-center rounded-3xl bg-amber-300 text-white"><Trophy className="h-10 w-10 drop-shadow" /></div></motion.div>
           </div>
           <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mt-2 text-center text-[32px] font-bold tracking-tight"><span className="text-grad">{head}</span></motion.h1>
           <p className="mt-1 text-center text-zinc-500 dark:text-zinc-400">{sub}</p>
           <div className="mt-8 grid grid-cols-3 gap-3">
-            {[[Zap, 'XP earned', R.x, '+', '', 'from-amber-400 to-orange-500'], [Target, 'Accuracy', acc, '', '%', 'from-emerald-500 to-teal-400'], [Flame, 'Best run', S.runBest, '', '', 'from-rose-500 to-fuchsia-500']].map(([I, l, v, pre, suf, g], i) => (
+            {[[Zap, 'XP earned', R.x, '+', '', 'bg-amber-400'], [Target, 'Accuracy', acc, '', '%', 'bg-emerald-500'], [Flame, 'Best run', S.runBest, '', '', 'bg-rose-500']].map(([I, l, v, pre, suf, g], i) => (
               <motion.div key={l} initial={{ opacity: 0, y: 24, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.3 + i * 0.08 }} className="card p-3 text-center">
-                <span className={`mx-auto grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br ${g} text-white shadow-lg`}><I className="h-[18px] w-[18px]" /></span><div className="mt-2 text-2xl font-bold tracking-tight">{pre}<Ticker value={v} suffix={suf} /></div><div className="label">{l}</div>
+                <span className={`mx-auto grid h-9 w-9 place-items-center rounded-xl ${g} text-white shadow-lg`}><I className="h-[18px] w-[18px]" /></span><div className="mt-2 text-2xl font-bold tracking-tight">{pre}<Ticker value={v} suffix={suf} /></div><div className="label">{l}</div>
               </motion.div>
             ))}
           </div>
@@ -178,7 +178,7 @@ export default function Session({ opts, P, setP, exit, toast }) {
               <p className="label">New badge{R.fresh.length > 1 ? 's' : ''}</p>
               <div className="mt-3 flex flex-wrap gap-3">
                 {R.fresh.map(([id, n, , ic]) => (
-                  <motion.div key={id} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 14, delay: 0.6 }} className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-amber-300 to-orange-500 text-white shadow-[0_0_16px_rgba(245,158,11,.6)]"><Icon name={ic} className="h-[18px] w-[18px]" /></span><span className="text-sm font-semibold">{n}</span></motion.div>
+                  <motion.div key={id} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 14, delay: 0.6 }} className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-full bg-amber-300 text-white shadow-[0_0_16px_rgba(245,158,11,.6)]"><Icon name={ic} className="h-[18px] w-[18px]" /></span><span className="text-sm font-semibold">{n}</span></motion.div>
                 ))}
               </div>
             </motion.div>
@@ -194,10 +194,10 @@ export default function Session({ opts, P, setP, exit, toast }) {
   const tag = mode === 'endless' ? `Game ${S.gameNo} · ${DIFF[diff]}` : mode === 'review' ? `Review ${S.ii + 1} of ${S.items.length}` : `Daily · ${G.label}`;
   return (
     <div className="min-h-[100dvh]">
-      <div className="pt-safe sticky top-0 z-30 bg-stone-50/70 backdrop-blur-xl dark:bg-[#07070c]/70">
-        <div className="mx-auto flex h-14 max-w-md items-center gap-3 px-5">
+      <div className="pt-safe sticky top-0 z-30 px-3">
+        <div className="glass mx-auto mt-2 flex h-14 max-w-md items-center gap-3 rounded-full px-4">
           <button onClick={() => setQuit(true)} className="-ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800" aria-label="Quit"><X className="h-5 w-5" /></button>
-          <Bar value={progress} className="bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400" h="h-2.5" glow />
+          <Bar value={progress} className="bg-emerald-400" h="h-2.5" glow />
           <span className={`flex w-10 shrink-0 items-center justify-end gap-0.5 text-sm font-semibold tabular-nums ${S.run >= 2 ? 'text-amber-500' : 'text-zinc-300 dark:text-zinc-700'}`}><Flame className="h-4 w-4" />{S.run}</span>
         </div>
       </div>
@@ -235,7 +235,7 @@ export default function Session({ opts, P, setP, exit, toast }) {
           <div className="mt-3 space-y-2.5">
             {q.ch.map((c, i) => {
               const elim = S.elim.includes(i), struck = S.strike.includes(i) && !elim, sel = S.sel === i;
-              let tone = 'ring-zinc-200 bg-white/80 dark:bg-white/[0.04] dark:ring-white/10';
+              let tone = 'glass ring-transparent';
               if (S.chk) tone = c.ok ? 'ring-emerald-500 bg-emerald-50 shadow-[0_0_28px_-6px_rgba(16,185,129,.7)] dark:bg-emerald-500/15' : sel ? 'ring-rose-500 bg-rose-50 shadow-[0_0_24px_-6px_rgba(244,63,94,.6)] dark:bg-rose-500/15' : 'ring-zinc-200 bg-white opacity-40 dark:bg-white/[0.03] dark:ring-white/10';
               else if (sel) tone = 'ring-indigo-500 bg-indigo-50/70 shadow-[0_0_28px_-8px_rgba(99,102,241,.8)] dark:bg-indigo-500/15 dark:ring-indigo-400';
               const badge = S.chk ? (c.ok ? 'bg-emerald-600 text-white' : sel ? 'bg-rose-600 text-white' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800') : sel ? 'bg-indigo-600 text-white' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400';
@@ -244,7 +244,7 @@ export default function Session({ opts, P, setP, exit, toast }) {
                   animate={{ opacity: 1, y: 0, ...(S.chk && sel && !c.ok ? { x: [0, -8, 8, -5, 5, 0] } : {}), ...(S.chk && c.ok ? { scale: [1, 1.04, 1] } : {}) }}
                   transition={{ opacity: { delay: 0.08 + i * 0.05 }, y: { type: 'spring', stiffness: 380, damping: 26, delay: 0.08 + i * 0.05 }, x: { duration: 0.4 }, scale: { duration: 0.4 } }}>
                   <button data-choice={i} disabled={S.chk || elim} onClick={() => { snd('tap'); up({ sel: i, strike: S.strike.filter((v) => v !== i) }); }}
-                    className={`flex min-h-[52px] flex-1 items-start gap-3 rounded-xl p-3.5 text-left ring-1 transition ${sel && !S.chk ? 'ring-2' : ''} ${S.chk && (c.ok || sel) ? 'ring-2' : ''} ${tone} ${elim ? 'opacity-35' : ''}`}>
+                    className={`liquid flex min-h-[54px] flex-1 items-start gap-3 rounded-[20px] p-3.5 text-left ring-1 transition ${sel && !S.chk ? 'ring-2' : ''} ${S.chk && (c.ok || sel) ? 'ring-2' : ''} ${tone} ${elim ? 'opacity-35' : ''}`}>
                     <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md text-xs font-semibold ${badge}`}>{S.chk && c.ok ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : 'ABCDE'[i]}</span>
                     <span className={`pt-px text-[15px] leading-snug ${struck || elim ? 'text-zinc-400 line-through decoration-2' : ''}`}>{c.s}</span>
                   </button>
@@ -261,7 +261,7 @@ export default function Session({ opts, P, setP, exit, toast }) {
       </div>
 
       {/* footer */}
-      <div className={`pb-safe fixed inset-x-0 bottom-0 z-30 border-t transition-colors ${S.chk ? (ok ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-500/20 dark:bg-emerald-950' : 'border-rose-200 bg-rose-50 dark:border-rose-500/20 dark:bg-rose-950') : 'border-zinc-900/5 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-[#07070c]/80'}`}>
+      <div className={`pb-safe fixed inset-x-0 bottom-0 z-30 border-t transition-colors ${S.chk ? (ok ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-500/20 dark:bg-emerald-950' : 'border-rose-200 bg-rose-50 dark:border-rose-500/20 dark:bg-rose-950') : 'glass !rounded-none !rounded-t-[30px] border-x-0 border-b-0'}`}>
         <div className="mx-auto max-w-md px-5 pb-4 pt-4">
           <AnimatePresence mode="wait">
             {S.chk && (
@@ -332,7 +332,7 @@ function Rules({ G, className = '', stagger = false }) {
     <ol className={`space-y-2 ${className}`}>
       {G.R.map((r, i) => (
         <motion.li key={i} initial={stagger ? { opacity: 0, x: -10 } : false} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 + i * 0.07 }} className="flex gap-3 text-[15px] leading-snug">
-          <span className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-md bg-gradient-to-br from-indigo-500 to-violet-600 text-[11px] font-bold text-white">{i + 1}</span>
+          <span className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-md bg-indigo-500 text-[11px] font-bold text-white">{i + 1}</span>
           <span>{r.s}</span>
         </motion.li>
       ))}
