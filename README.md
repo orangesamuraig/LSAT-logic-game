@@ -5,8 +5,8 @@
 <h1 align="center">Logic Arcade</h1>
 
 <p align="center">
-  A calm, Duolingo-style trainer for LSAT-style logic games.<br>
-  No timer, no lives, endless fresh games. Runs full screen on iPhone.
+  A calm trainer for LSAT-style logic games.<br>
+  Two modes, a daily puzzle and endless play. No timer. Runs full screen on iPhone.
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="screenshots/path.png" width="200" alt="Lesson path">
+  <img src="screenshots/home.png" width="200" alt="Home screen with the two modes">
   <img src="screenshots/question.png" width="200" alt="A question with the rules on screen">
   <img src="screenshots/feedback.png" width="200" alt="Answer feedback">
   <img src="screenshots/sketch.png" width="200" alt="Sketch board">
@@ -22,13 +22,11 @@
 
 ## What it is
 
-Logic Arcade turns analytical-reasoning logic games (the "logic games" from the LSAT) into short, low-stress lessons. Every game is generated on the spot, so you never run out of new ones, and each game is checked by a built-in solver so it always has a valid answer and no pointless rules.
+Logic Arcade turns analytical-reasoning logic games (the "logic games" from the LSAT) into a short, low-stress daily habit. Every game is generated on the spot, so you never run out of new ones, and each game is checked by a built-in solver so it always has a valid answer and no pointless rules.
 
 ## Features
 
-- **Lesson path.** Units move from easy ordering and grouping games up to hard mixed games. The path never ends.
-- **Endless practice.** Play game after game without going back to the path. End the session whenever you want and keep your XP.
-- **Daily puzzle.** One shared game per day, worth double XP.
+- **Two modes.** A **Daily puzzle**: one new game each day, the same all day, worth double XP. And **Endless**: fresh ordering and grouping games back to back until you stop, at Easy, Medium or Hard.
 - **Real LSAT question types.** Which order could work, must be true, could be true, cannot be true / EXCEPT, "if" questions and complete-and-accurate-list questions.
 - **Rules always on screen.** The setup and numbered rules sit right above every question.
 - **Sketch board.** Place letter tiles in order slots, or sort them into In and Out for grouping games. "Check sketch" tells you whether your diagram still works or which rule it breaks.
@@ -52,7 +50,7 @@ Easy, medium and hard games differ in the number of items and rules and in how t
 2. Tap the **Share** button, then **Add to Home Screen**, then **Add**.
 3. Open Logic Arcade from the new icon. It launches full screen, like a regular app.
 
-Progress (XP, streaks, badges and path position) is saved on your device in the browser's local storage. Clearing Safari's website data resets it.
+Progress (XP, streaks and badges) is saved on your device in the browser's local storage. Clearing Safari's website data resets it.
 
 ## How it works
 

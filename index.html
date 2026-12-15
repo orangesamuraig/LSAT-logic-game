@@ -7,12 +7,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
+<meta name="description" content="A calm trainer for LSAT-style logic games: a daily puzzle and endless practice, with a sketch board, XP and streaks.">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="description" content="A calm, Duolingo-style trainer for LSAT-style logic games. No timer, endless practice, a sketch board, XP and streaks.">
 <title>Logic Arcade</title>
-<meta name="claude:search" content="A calm, Duolingo-style practice app for LSAT-style logic games. Players follow a winding lesson path, solve freshly generated ordering and grouping games one question at a time, use a tap-to-place sketch board, and earn XP, streaks and badges with a friendly tile mascot. No timer, low stress. Similar to a language-learning app path or a logic puzzle trainer.">
+<meta name="claude:search" content="A calm practice app for LSAT-style logic games with two modes, a daily puzzle and endless play. Players solve freshly generated ordering and grouping games one question at a time, use a tap-to-place sketch board, and earn XP, streaks and badges with a friendly tile mascot. No timer, low stress. Similar to a language-learning app path or a logic puzzle trainer.">
 <meta name="apple-mobile-web-app-title" content="Logic Arcade">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -68,6 +68,21 @@ svg{display:block}
 .guide{position:absolute;top:70px;width:96px;animation:bob 2.6s ease-in-out infinite}
 .node.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
 
+.home{padding-block:20px 140px}
+.hi{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;margin:8px 0 26px}
+.hi .masc{width:84px}
+.hi h1{font-size:28px}
+.hi .sub{margin:4px 0 0}
+.mode{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:22px;padding:20px 18px;margin-bottom:16px;box-shadow:0 5px 0 var(--line);transition:transform .08s,box-shadow .08s;animation:up .45s cubic-bezier(.2,.9,.3,1.1) backwards}
+#endless{animation-delay:.08s}
+.mode:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.mode>svg:first-child{width:54px;height:54px;flex:none}
+.mode div{flex:1}
+.mode b{display:block;font-size:21px;font-weight:900}
+.mode span{font-size:15px;color:var(--mute)}
+.mode .ar{width:22px;height:22px;color:var(--mute);flex:none}
+.mode>svg:last-child:not(.ar){width:28px;height:28px;flex:none}
+.diffrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
 /* bottom nav */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .nav .col{display:grid;grid-template-columns:1fr 1fr}
@@ -243,10 +258,11 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     <span class="stat xp" id="sXP"></span>
     <span class="stat lv" id="sLv"></span>
   </div></div>
-  <div class="path pad"><div class="col">
-    <button class="daily" id="daily"></button>
-    <button class="daily" id="endless"></button>
-    <div id="units"></div>
+  <div class="home pad"><div class="col">
+    <div class="hi"><span id="himasc"></span><div><h1 id="greet">Ready to reason?</h1><p class="sub">Pick a mode. No timer, no pressure.</p></div></div>
+    <button class="mode" id="daily"></button>
+    <button class="mode" id="endless"></button>
+    <div class="diffrow"><span class="sub">Endless difficulty</span><div class="seg" id="endDiff"><button data-d="0">Easy</button><button data-d="1">Medium</button><button data-d="2">Hard</button></div></div>
   </div></div>
 </div>
 
@@ -497,6 +513,7 @@ const IC={
  trophy:'<svg viewBox="0 0 40 40"><path d="M12 6h16v8a8 8 0 0 1-16 0z" fill="#fff"/><path d="M12 9H7a5 5 0 0 0 5 6M28 9h5a5 5 0 0 1-5 6" fill="none" stroke="#fff" stroke-width="3"/><rect x="18" y="21" width="4" height="6" fill="#fff"/><rect x="13" y="27" width="14" height="5" rx="2" fill="#fff"/></svg>',
  trophyLock:'<svg viewBox="0 0 40 40"><path d="M12 6h16v8a8 8 0 0 1-16 0z" fill="var(--lockd)"/><path d="M12 9H7a5 5 0 0 0 5 6M28 9h5a5 5 0 0 1-5 6" fill="none" stroke="var(--lockd)" stroke-width="3"/><rect x="18" y="21" width="4" height="6" fill="var(--lockd)"/><rect x="13" y="27" width="14" height="5" rx="2" fill="var(--lockd)"/></svg>',
  inf:'<svg viewBox="0 0 40 40"><rect x="2" y="6" width="36" height="30" rx="9" fill="#4b5bff"/><rect x="2" y="4" width="36" height="29" rx="9" fill="#6b78ff"/><path d="M20 18.5c-2.5-3-4.2-4.5-6.5-4.5a4.5 4.5 0 0 0 0 9c2.3 0 4-1.5 6.5-4.5s4.2-4.5 6.5-4.5a4.5 4.5 0 0 1 0 9c-2.3 0-4-1.5-6.5-4.5z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>',
+ arrow:'<svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  x:'<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
  okc:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#2bb55e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  badc:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#ff4b4b" stroke-width="3.5" stroke-linecap="round"/></svg>',
@@ -515,7 +532,7 @@ const medal=(c,glyph)=>`<svg viewBox="0 0 60 60"><circle cx="30" cy="32" r="25" 
 
 /* ---------- profile ---------- */
 const KEY='logicArcade.v1';
-const def=()=>({xp:0,games:0,ans:0,cor:0,cat:{},streak:0,last:'',combo:0,best:0,daily:'',ach:{},node:0,sound:true,goal:30,gday:'',gxp:0});
+const def=()=>({xp:0,games:0,ans:0,cor:0,cat:{},streak:0,last:'',combo:0,best:0,daily:'',ach:{},node:0,ediff:1,sound:true,goal:30,gday:'',gxp:0});
 let P=def();
 try{P=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -529,7 +546,7 @@ function lvl(xp){let L=1,need=100;while(xp>=need){xp-=need;L++;need=100+40*(L-1)
 const CATS={list:'Which order works',must:'Must be true',could:'Could be true',except:'Cannot be true',cond:'"If" questions',complete:'Complete list'};
 const ACH=[
  ['first','First lesson','#ff9600',IC.star],['perfect','Flawless','#ffc800',IC.check],['hard','Hard, no misses','#e14fa4',IC.trophy],
- ['unit','Unit cleared','#4b5bff',IC.trophy],['combo10','10 in a row','#ff4b4b',IC.star],['goal','Daily goal','#2bb55e',IC.check],
+ ['combo10','10 in a row','#ff4b4b',IC.star],['goal','Daily goal','#2bb55e',IC.check],
  ['daily','Daily puzzle','#00a5c7',IC.star],['sketch','Diagrammer','#8a5cf6',IC.check],['streak3','3-day streak','#ff9600',IC.star],
  ['streak7','7-day streak','#ff4b4b',IC.trophy],['games25','25 lessons','#4b5bff',IC.star]];
 const ACHD={first:'Finish a lesson',perfect:'5 of 5 right',hard:'Perfect on Hard',unit:'Finish a unit',combo10:'Answer streak',goal:'Hit your XP goal',daily:'Finish one',sketch:'Sketch a valid answer',streak3:'Play 3 days',streak7:'Play 7 days',games25:'Keep going'};
@@ -580,35 +597,21 @@ function show(where){
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');tab=b.dataset.tab;tab==='learn'?renderLearn():renderProfile();show();scrollTo(0,0)};
 
 /* ---------- learn ---------- */
-function renderLearn(popNode){
+function renderLearn(){
   const l=lvl(P.xp),st=curStreak();
   $('#sStreak').innerHTML=`${IC.flame}${st}`;$('#sStreak').classList.toggle('off',!st);
   $('#sXP').innerHTML=`${IC.bolt}${todayXP()}/${P.goal}`;
   $('#sLv').innerHTML=`${IC.gem}${l.L}`;
+  $('#himasc').innerHTML=mascot('happy','bob');
+  const h=new Date().getHours();$('#greet').textContent=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
   const done=P.daily===today(),d=new Date();
-  $('#daily').className='daily'+(done?' done':'');
-  $('#daily').innerHTML=`${IC.cal.replace('id="calD">',`>${d.getDate()}`)}<div><b>Daily puzzle</b><span>${done?'Done today. Tap to replay.':'Medium · double XP'}</span></div>`;
-  $('#endless').innerHTML=`${IC.inf}<div><b>Endless practice</b><span>New games keep coming until you stop</span></div>`;
-  const cur=P.node,U=Math.floor(cur/5)+1;let h='';
-  for(let u=0;u<=U;u++){
-    const un=unitOf(u),dir=u%2?-1:1,locked=u*5>cur;
-    h+=`<div class="unit ${locked?'lk':''}" style="--c:${un.c}"><small>Unit ${u+1} · ${DIFF[un.diff]}</small><h2>${un.name}</h2></div><div class="nodes">`;
-    for(let j=0;j<5;j++){
-      const i=u*5+j,stt=i<cur?'done':i===cur?'cur':'lock',x=[0,48,74,48,0][j]*dir,last=j===4;
-      const icon=stt==='done'?IC.check:stt==='lock'?(last?IC.trophyLock:IC.starLock):(last?IC.trophy:IC.star);
-      h+=`<button class="node ${stt} ${popNode&&stt==='cur'?'pop':''}" style="--c:${un.c};--x:${x}px" data-i="${i}" aria-label="Lesson ${j+1}${stt==='lock'?', locked':''}">${icon}${stt==='cur'?'<span class="tip">START</span>':''}</button>`;
-    }
-    if(Math.floor(cur/5)===u)h+=`<div class="guide" style="${dir>0?'left':'right'}:2%">${mascot('happy')}</div>`;
-    h+='</div>';
-  }
-  $('#units').innerHTML=h;
+  $('#daily').className='mode'+(done?' done':'');
+  $('#daily').innerHTML=`${IC.cal.replace('id="calD">',`>${d.getDate()}`)}<div><b>Daily puzzle</b><span>${done?'Solved today. Tap to replay.':'One new game every day · double XP'}</span></div>${done?IC.okc:IC.arrow}`;
+  $('#endless').innerHTML=`${IC.inf}<div><b>Endless</b><span>Fresh games until you stop</span></div>${IC.arrow}`;
+  for(const b of $('#endDiff').children)b.setAttribute('aria-pressed',+b.dataset.d===P.ediff);
 }
-$('#units').onclick=e=>{
-  const b=e.target.closest('.node');if(!b)return;const i=+b.dataset.i,u=unitOf(Math.floor(i/5));
-  if(i>P.node){toast('Finish the lessons above to unlock this one.');return}
-  sfx('tap');startIntro({kind:u.kind,diff:u.diff,node:i===P.node?i:null});
-};
-$('#endless').onclick=()=>{sfx('tap');startIntro({kind:'mix',diff:unitOf(Math.floor(P.node/5)).diff,endless:1})};
+$('#endDiff').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.ediff=+b.dataset.d;save();sfx('tap');renderLearn()};
+$('#endless').onclick=()=>{sfx('tap');startIntro({kind:'mix',diff:P.ediff,endless:1})};
 $('#daily').onclick=()=>{sfx('tap');startIntro({kind:'mix',diff:1,daily:1,seed:hash('daily-'+today())})};
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 
@@ -650,9 +653,9 @@ function rulesHTML(){const G=Gm.G;return`<p class="intro">${esc(G.intro)}</p><ol
 function renderIntro(){
   const G=Gm.G,o=Gm.opts;
   $('#screen').innerHTML=`<div class="center pad"><div class="col enter">
-    ${mascot('cheer','hop')}<h1>${o.daily?'Daily puzzle':G.label}</h1><div class="sub">${DIFF[o.diff]} · ${o.endless?'endless':'5 questions'} · no timer</div>
+    ${mascot('cheer','hop')}<h1>${o.daily?'Daily puzzle':o.endless?'Endless':G.label}</h1><div class="sub">${DIFF[o.diff]} · ${o.endless?'endless':'5 questions'} · no timer</div>
     <div class="setupcard"><b style="display:block;margin-bottom:6px">The setup</b>${rulesHTML()}</div>
-    <button class="b3" id="go">Start</button><p class="sub" style="font-size:14px;margin-top:12px">The rules stay on screen with every question.</p>
+    <button class="b3" id="go">Start</button><p class="sub" style="font-size:14px;margin-top:12px">The rules stay on screen with every question.${o.endless?' New games keep coming until you tap ✕.':''}</p>
   </div></div>`;
   $('#go').onclick=()=>{sfx('tap');Gm.phase='q';renderLesson();scrollTo(0,0)};
 }
@@ -794,7 +797,7 @@ function finish(){
   if(P.streak>=3)earn('streak3');if(P.streak>=7)earn('streak7');if(P.games>=25)earn('games25');
   save();
   const after=lvl(P.xp),fresh=ACH.filter(a=>P.ach[a[0]]&&!had[a[0]]),acc=Math.round(100*sc/tot);
-  const title=o.endless?'Session complete!':sc===tot?'Perfect lesson!':unitDone?'Unit complete!':sc>=tot-1?'Lesson complete!':'Nice work!';
+  const title=o.endless?'Session complete!':o.daily?(sc===tot?'Daily solved, perfectly!':'Daily puzzle done!'):sc===tot?'Perfect game!':'Nice work!';
   const sub=o.endless?`${tot} questions across ${Gm.gameNo} ${Gm.gameNo>1?'games':'game'}.`:sc===tot?'Every answer right.':sc>=3?'Solid reasoning.':'Every miss is a pattern you will spot next time.';
   $('#screen').innerHTML=`<div class="center pad"><div class="col">
     ${mascot('cheer','hop')}<h1>${title}</h1><div class="sub">${sub}</div>
