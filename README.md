@@ -2,7 +2,7 @@
   <img src="icons/icon-192.png" width="110" alt="Barry the bear, the Logic Arcade mascot">
 </p>
 
-<h1 align="center">Logic Arcade</h1>
+<h1 align="center">Logician</h1>
 
 <p align="center">
   A calm, good-looking trainer for LSAT-style logic games.<br>
