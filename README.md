@@ -51,8 +51,8 @@ Logic Arcade turns analytical-reasoning logic games (the "logic games" from the 
 
 | Type | What you do | Example rules |
 | --- | --- | --- |
-| Ordering | Put 5–7 items in a sequence | "Kwon is earlier than Lopez." "Exactly one lecture comes between Farrow and Hale." "If Gupta is first, then Hale is earlier than Jansen." |
-| Grouping | Pick exactly *k* of 5–8 items | "If Fong is selected, then Hart is not selected." "Gill is appointed if, and only if, Moss is appointed." |
+| Ordering | Put 5–7 items in a sequence: by time, day of the week, left to right, floor, finishing place or rank. Some games add categories (like fast and slow songs). | "Kwon is earlier than Lopez." "Exactly one lecture comes between Farrow and Hale." "If Gupta is first, then Hale is earlier than Jansen." |
+| Grouping | Pick exactly *k*, at least *k*, or between *j* and *k* of 5–8 items | "If Fong is selected, then Hart is not selected." "Gill is appointed if, and only if, Moss is appointed." |
 
 | Assignment | Place 5–7 items into 2 or 3 groups | "Cohen and Murphy are on the same team." "More students are on the blue team than on the green team." "If Fong is on the morning shift, then Hart is on the evening shift." |
 
@@ -71,6 +71,7 @@ Progress (XP, streaks, badges, stats and your mistake list) is saved on your dev
 ```
 index.html              App shell, iPhone home-screen and PWA meta tags
 css/style.css           All styles, light and dark themes, animations
+js/data.js              Name pools (about 19,000 names) and 127 scenarios
 js/engine.js            Puzzle generator, solver and question builder
 js/app.js               Screens, progress, Barry the bear, sound and effects
 manifest.webmanifest    App name, colors and icons for installing
