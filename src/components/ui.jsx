@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnimatePresence, motion, useMotionValue, useSpring, useMotionTemplate } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Star, Sparkles, Trophy, Zap, Target, CalendarCheck, Infinity as Inf, RotateCcw, PenLine, Flame, Award, Medal, Circle } from 'lucide-react';
 
 const L = { Star, Sparkles, Trophy, Zap, Target, CalendarCheck, Infinity: Inf, RotateCcw, PenLine, Flame, Award, Medal };
@@ -25,11 +25,11 @@ export function Icon({ name, ...p }) { const C = L[name] || Circle; return <C {.
 export function Sheet({ open, onClose, children, label }) {
   return (
     <AnimatePresence>
-      {open && <motion.div key="scrim" className="fixed inset-0 z-40 bg-zinc-950/40 backdrop-blur-[2px]" onClick={onClose}
+      {open && <motion.div key="scrim" className="fixed inset-0 z-40 bg-zinc-950/45" onClick={onClose}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} />}
       {open && (
           <motion.div key="panel" role="dialog" aria-label={label}
-            className="pb-safe fixed inset-x-0 bottom-0 z-50 max-h-[88vh] overflow-y-auto glass rounded-t-[32px] !bg-white/80 dark:!bg-[#15161c]/80"
+            className="pb-safe fixed inset-x-0 bottom-0 z-50 max-h-[88vh] overflow-y-auto glass glass-blur rounded-t-[32px]"
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 32, stiffness: 380 }}>
             <div className="mx-auto max-w-md px-5 pb-6 pt-3">
               <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-zinc-200 dark:bg-white/15" />
@@ -74,10 +74,7 @@ export function Ring({ value, size = 64, stroke = 7, colors = ['#6366f1', '#6366
           <filter id={`f${id}`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" /></filter>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} stroke="currentColor" className={track} />
-        <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} stroke={`url(#g${id})`} strokeLinecap="round" opacity=".55" filter={`url(#f${id})`}
-          strokeDasharray={C} initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - Math.min(1, value)) }} transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }} />
-        <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} stroke={`url(#g${id})`} strokeLinecap="round"
-          strokeDasharray={C} initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - Math.min(1, value)) }} transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} stroke={`url(#g${id})`} strokeLinecap="round" strokeDasharray={C} style={{ strokeDashoffset: C * (1 - Math.min(1, value)), transition: 'stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)' }} />
       </svg>
       <div className="absolute inset-0 grid place-items-center">{children}</div>
     </div>
@@ -87,9 +84,7 @@ export function Ring({ value, size = 64, stroke = 7, colors = ['#6366f1', '#6366
 export function Bar({ value, className = 'bg-indigo-500', h = 'h-1.5', glow = false }) {
   return (
     <div className={`${h} w-full overflow-hidden rounded-full bg-zinc-900/5 dark:bg-white/10`}>
-      <motion.div className={`relative h-full rounded-full ${className} ${glow ? 'shadow-[0_0_12px_rgba(52,211,153,.8)]' : ''}`} initial={{ width: 0 }} animate={{ width: `${Math.min(100, value * 100)}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
-        <span className="shine absolute inset-0 overflow-hidden rounded-full" />
-      </motion.div>
+      <div className={`relative h-full rounded-full ${className} ${glow ? 'shadow-[0_0_12px_rgba(52,211,153,.8)]' : ''}`} style={{ width: `${Math.min(100, value * 100)}%`, transition: 'width .5s cubic-bezier(.2,.8,.2,1)' }} />
     </div>
   );
 }
@@ -125,25 +120,6 @@ export function Ticker({ value, className = '', suffix = '' }) {
     return () => cancelAnimationFrame(raf);
   }, [value]);
   return <span className={`tabular-nums ${className}`}>{v}{suffix}</span>;
-}
-
-/* Card that tilts toward your finger */
-export function Tilt({ children, className = '', max = 8, ...rest }) {
-  const rx = useMotionValue(0), ry = useMotionValue(0);
-  const sx = useSpring(rx, { stiffness: 220, damping: 18 }), sy = useSpring(ry, { stiffness: 220, damping: 18 });
-  const gx = useMotionValue(50), gy = useMotionValue(50);
-  const glare = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,.22), transparent 55%)`;
-  const move = (e) => {
-    const r = e.currentTarget.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-    ry.set((px - 0.5) * max * 2); rx.set(-(py - 0.5) * max * 2); gx.set(px * 100); gy.set(py * 100);
-  };
-  const reset = () => { rx.set(0); ry.set(0); gx.set(50); gy.set(50); };
-  return (
-    <motion.div style={{ rotateX: sx, rotateY: sy, transformPerspective: 900 }} onPointerMove={move} onPointerLeave={reset} onPointerUp={reset} onPointerCancel={reset} className={className} {...rest}>
-      {children}
-      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ background: glare }} />
-    </motion.div>
-  );
 }
 
 /* Letter tiles bobbing in place */

@@ -30,7 +30,7 @@ export default function SketchBoard({ G, sk, chip, set, snd, onWin }) {
                     if (chip >= 0) { const n = sk.map((v) => (v === chip ? -1 : v)); n[k] = chip; set({ sk: n, chip: -1 }); tap(); }
                     else if (e >= 0) { const n = [...sk]; n[k] = -1; set({ sk: n }); }
                   }} className={`grid aspect-square w-full place-items-center rounded-lg text-base font-semibold transition ${e >= 0 ? 'bg-white text-[#0b2447] shadow-[0_0_14px_rgba(147,197,253,.6)]' : 'border border-dashed border-blue-200/50 bg-white/5'}`}>
-                    {e >= 0 && <motion.span initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{ini(e)}</motion.span>}
+                    {e >= 0 && <span className="rise" style={{ animationDuration: '.25s' }}>{ini(e)}</span>}
                   </button>
                   <span className="text-[11px] tabular-nums text-blue-200/70">{k + 1}</span>
                 </div>
@@ -76,8 +76,8 @@ export default function SketchBoard({ G, sk, chip, set, snd, onWin }) {
         <button className="btn-primary h-11" onClick={() => { const r = checkSketch(G, sk); setMsg(r); snd(r.tone === 'bad' ? 'bad' : r.win ? 'ok' : 'tap'); if (r.win) onWin(); }}>Check sketch</button>
       </div>
       {msg && (
-        <motion.p key={msg.msg} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
-          className={`mt-3 text-sm font-medium ${msg.tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : msg.tone === 'bad' ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-500'}`}>{msg.msg}</motion.p>
+        <p key={msg.msg}
+          className={`rise mt-3 text-sm font-medium ${msg.tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : msg.tone === 'bad' ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-500'}`}>{msg.msg}</p>
       )}
     </div>
   );

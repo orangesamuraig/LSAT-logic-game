@@ -2,12 +2,18 @@ import { seedR, pick, range, andList, I, buildOrder, buildGroup, buildDist, make
 
 /* Build one game from a seed. The same seed always rebuilds the same game. */
 export function loadGame(spec, diff, seed) {
-  seedR(seed);
-  const kind = spec === 'mix' ? pick(['order', 'group', 'dist']) : spec;
-  const G = (kind === 'order' ? buildOrder : kind === 'group' ? buildGroup : buildDist)(diff);
-  const Q = makeQs(G);
+  // Same seed, same game. If a seed ever yields too few questions, step to the next seed.
+  for (let t = 0; t < 6; t++) {
+    try {
+      seedR((seed + t * 7919) >>> 0);
+      const kind = spec === 'mix' ? pick(['order', 'group', 'dist']) : spec;
+      const G = (kind === 'order' ? buildOrder : kind === 'group' ? buildGroup : buildDist)(diff);
+      const Q = makeQs(G).filter((q) => q && q.ch && q.ch.length === 5 && q.ch.filter((c) => c.ok).length === 1);
+      if (Q.length >= 3) { seedR(Date.now() >>> 0); return { G, Q }; }
+    } catch (e) { /* try the next seed */ }
+  }
   seedR(Date.now() >>> 0);
-  return { G, Q };
+  return loadGame(spec, Math.max(0, diff - 1), newSeed());
 }
 
 export const freshBoard = (G) => Array(G.n).fill(G.kind === 'order' ? -1 : 0);

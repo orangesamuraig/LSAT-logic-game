@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { X, Flame, PenLine, Lightbulb, Ban, Check, ChevronRight, ArrowRight, Zap, Target, Trophy } from 'lucide-react';
@@ -24,7 +24,10 @@ function init(opts, P) {
 const blank = (G) => ({ qi: 0, sel: -1, chk: false, sk: freshBoard(G), chip: -1, strike: [], elim: [], setupOpen: false });
 
 export default function Session({ opts, P, setP, exit, toast }) {
-  const [S, setS] = useState(() => init(opts, P));
+  const [S, setS] = useState({ phase: 'loading' });
+  const nextRef = useRef(null);
+  // Build the game after the first paint so the tap responds instantly.
+  useEffect(() => { const t = setTimeout(() => setS(init(opts, P)), 30); return () => clearTimeout(t); }, []);
   const [sketch, setSketch] = useState(false);
   const [quit, setQuit] = useState(false);
   const [float, setFloat] = useState(null);
@@ -33,11 +36,23 @@ export default function Session({ opts, P, setP, exit, toast }) {
   const [dir, setDir] = useState(1);
   const up = (patch) => setS((s) => ({ ...s, ...patch }));
   const snd = (t) => sfx(t, P.sound);
-  const { G, Q } = S, q = Q[S.qi], mode = opts.mode, diff = S.diff;
+  const mode = opts.mode;
+  // Endless: quietly build the next game while you play this one.
+  useEffect(() => {
+    if (mode !== 'endless' || S.phase !== 'q' || nextRef.current) return;
+    const t = setTimeout(() => { const seed = newSeed(); nextRef.current = { seed, ...loadGame('mix', opts.diff, seed) }; }, 600);
+    return () => clearTimeout(t);
+  }, [S.phase, S.gameNo]);
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [S.qi, S.ii, S.gameNo, S.phase]);
+  if (S.phase === 'loading') return (
+    <div className="pt-safe grid min-h-[100dvh] place-items-center px-6 text-center">
+      <div><div className="mx-auto h-10 w-10 animate-spin rounded-full border-[3px] border-indigo-500/25 border-t-indigo-500" /><p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">Building your game…</p></div>
+    </div>
+  );
+  const { G, Q } = S, q = Q[S.qi], diff = S.diff;
   const last = mode === 'review' ? S.ii >= S.items.length - 1 : S.qi >= Q.length - 1;
   const progress = mode === 'review' ? S.res.length / S.items.length : (S.res.length - S.base) / Q.length;
 
-  useEffect(() => { window.scrollTo({ top: 0 }); }, [S.qi, S.ii, S.gameNo, S.phase]);
 
   function check() {
     const ok = !!q.ch[S.sel].ok, mult = [1, 1.5, 2][diff];
@@ -75,7 +90,9 @@ export default function Session({ opts, P, setP, exit, toast }) {
     setDir(1);
     if (!last) return up({ qi: S.qi + 1, sel: -1, chk: false, strike: [], elim: [] });
     if (mode === 'endless') {
-      const seed = newSeed(), { G, Q } = loadGame('mix', diff, seed);
+      const nx = nextRef.current || (() => { const seed = newSeed(); return { seed, ...loadGame('mix', diff, seed) }; })();
+      nextRef.current = null;
+      const { G, Q, seed } = nx;
       up({ G, Q, seed, spec: 'mix', ...blank(G), base: S.res.length, gameNo: S.gameNo + 1 });
       toast(`Game ${S.gameNo + 1}: ${G.label.toLowerCase()}`);
       return;
@@ -121,25 +138,25 @@ export default function Session({ opts, P, setP, exit, toast }) {
       <div className="pt-safe relative mx-auto flex min-h-[100dvh] max-w-md flex-col overflow-hidden px-5 pb-8">
         <AsciiField className="absolute -right-4 top-6 text-indigo-500/60 dark:text-indigo-300/45" />
         <div className="relative flex h-14 items-center"><button onClick={exit} className="-ml-2 grid h-10 w-10 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800" aria-label="Close"><X className="h-5 w-5" /></button></div>
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="relative flex flex-1 flex-col">
+        <div className="rise relative flex flex-1 flex-col">
           <p className="label">{mode === 'review' ? `${S.items.length} question${S.items.length > 1 ? 's' : ''} to revisit` : `${G.label} · ${DIFF[diff]}`}</p>
           <h1 className="mt-1 text-[34px] font-bold tracking-tight"><span className="text-grad">{title}</span></h1>
           {mode !== 'review' && <FloatTiles letters={G.E.map((e) => e[0]).join('')} className="mt-5" />}
           <div className="mt-3 flex flex-wrap gap-2">
             {(mode === 'review' ? ['Original rules', 'Correct answers leave the list'] : ['No timer', mode === 'endless' ? 'Keeps going until you stop' : '5 questions', mode === 'daily' ? '2× XP' : 'Hints available']).map((t) => (
-              <motion.span key={t} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 22, delay: 0.1 }} className="chip">{t}</motion.span>
+              <span key={t} className="chip">{t}</span>
             ))}
           </div>
           {mode !== 'review' && (
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 22, delay: 0.15 }} className="card mt-6 p-5">
+            <div className="rise card mt-6 p-5" style={{ animationDelay: '120ms' }}>
               <p className="label">Setup</p>
               <p className="mt-1.5 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">{G.intro}</p>
               <Rules G={G} className="mt-4" stagger />
-            </motion.div>
+            </div>
           )}
           <div className="flex-1" />
           <button className="btn-accent mt-8 h-14 text-base" onClick={() => { snd('tap'); up({ phase: 'q', setupOpen: mode === 'review' }); }}>Begin <ArrowRight className="h-4 w-4" /></button>
-        </motion.div>
+        </div>
       </div>
     );
   }
@@ -155,33 +172,33 @@ export default function Session({ opts, P, setP, exit, toast }) {
           <div className="relative mx-auto grid h-40 w-40 place-items-center">
             <div className="rays absolute inset-0 rounded-full opacity-70 [background:repeating-conic-gradient(from_0deg,rgba(251,191,36,.35)_0deg_10deg,transparent_10deg_30deg)] [mask-image:radial-gradient(circle,#000_25%,transparent_70%)]" />
             <div className="tex-thermal absolute -inset-6 rounded-full opacity-60 blur-2xl" />
-            <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', damping: 11, stiffness: 220, delay: 0.1 }}
-              className="tex-iri relative rounded-[26px] p-[3px] shadow-[0_16px_40px_-8px_rgba(245,158,11,.8)]"><div className="grid h-20 w-20 place-items-center rounded-3xl bg-amber-300 text-white"><Trophy className="h-10 w-10 drop-shadow" /></div></motion.div>
+            <div style={{ animation: 'pop-in .6s cubic-bezier(.3,1.6,.5,1) both' }}
+              className="tex-iri relative rounded-[26px] p-[3px] shadow-[0_16px_40px_-8px_rgba(245,158,11,.8)]"><div className="grid h-20 w-20 place-items-center rounded-3xl bg-amber-300 text-white"><Trophy className="h-10 w-10 drop-shadow" /></div></div>
           </div>
-          <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mt-2 text-center text-[32px] font-bold tracking-tight"><span className="text-grad">{head}</span></motion.h1>
+          <h1 style={{ animationDelay: '150ms' }} className="rise mt-2 text-center text-[32px] font-bold tracking-tight"><span className="text-grad">{head}</span></h1>
           <p className="mt-1 text-center text-zinc-500 dark:text-zinc-400">{sub}</p>
           <div className="mt-8 grid grid-cols-3 gap-3">
             {[[Zap, 'XP earned', R.x, '+', '', 'bg-amber-400'], [Target, 'Accuracy', acc, '', '%', 'bg-emerald-500'], [Flame, 'Best run', S.runBest, '', '', 'bg-rose-500']].map(([I, l, v, pre, suf, g], i) => (
-              <motion.div key={l} initial={{ opacity: 0, y: 24, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.3 + i * 0.08 }} className="card p-3 text-center">
+              <div key={l} style={{ animationDelay: `${250 + i * 80}ms` }} className="rise card p-3 text-center">
                 <span className={`mx-auto grid h-9 w-9 place-items-center rounded-xl ${g} text-white shadow-lg`}><I className="h-[18px] w-[18px]" /></span><div className="mt-2 text-2xl font-bold tracking-tight">{pre}<Ticker value={v} suffix={suf} /></div><div className="label">{l}</div>
-              </motion.div>
+              </div>
             ))}
           </div>
           {(R.lvUp || R.goal) && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="card mt-3 space-y-1 p-4 text-sm">
+            <div style={{ animationDelay: '400ms' }} className="rise card mt-3 space-y-1 p-4 text-sm">
               {R.lvUp && <p><span className="font-semibold">Level {R.lvUp.L}</span> · {R.lvUp.rank}</p>}
               {R.goal > 0 && <p><span className="font-semibold">Daily goal met</span> · {R.goal} XP</p>}
-            </motion.div>
+            </div>
           )}
           {R.fresh.length > 0 && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.36 }} className="card mt-3 p-4">
+            <div style={{ animationDelay: '480ms' }} className="rise card mt-3 p-4">
               <p className="label">New badge{R.fresh.length > 1 ? 's' : ''}</p>
               <div className="mt-3 flex flex-wrap gap-3">
                 {R.fresh.map(([id, n, , ic]) => (
-                  <motion.div key={id} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 14, delay: 0.6 }} className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-full bg-amber-300 text-white shadow-[0_0_16px_rgba(245,158,11,.6)]"><Icon name={ic} className="h-[18px] w-[18px]" /></span><span className="text-sm font-semibold">{n}</span></motion.div>
+                  <div key={id} style={{ animation: 'pop-in .5s .55s cubic-bezier(.3,1.6,.5,1) both' }} className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-full bg-amber-300 text-white shadow-[0_0_16px_rgba(245,158,11,.6)]"><Icon name={ic} className="h-[18px] w-[18px]" /></span><span className="text-sm font-semibold">{n}</span></div>
                 ))}
               </div>
-            </motion.div>
+            </div>
           )}
         </div>
         <button className="btn-accent mt-8 h-14 text-base" onClick={exit}>Continue</button>
@@ -195,7 +212,7 @@ export default function Session({ opts, P, setP, exit, toast }) {
   return (
     <div className="min-h-[100dvh]">
       <div className="pt-safe sticky top-0 z-30 px-3">
-        <div className="glass mx-auto mt-2 flex h-14 max-w-md items-center gap-3 rounded-full px-4">
+        <div className="glass glass-blur mx-auto mt-2 flex h-14 max-w-md items-center gap-3 rounded-full px-4">
           <button onClick={() => setQuit(true)} className="-ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800" aria-label="Quit"><X className="h-5 w-5" /></button>
           <Bar value={progress} className="bg-emerald-400" h="h-2.5" glow />
           <span className={`flex w-10 shrink-0 items-center justify-end gap-0.5 text-sm font-semibold tabular-nums ${S.run >= 2 ? 'text-amber-500' : 'text-zinc-300 dark:text-zinc-700'}`}><Flame className="h-4 w-4" />{S.run}</span>
@@ -221,8 +238,7 @@ export default function Session({ opts, P, setP, exit, toast }) {
           <Rules G={G} className="mt-3" />
         </section>
 
-        <AnimatePresence mode="wait" custom={dir}>
-        <motion.div key={`${S.gameNo}-${S.ii}-${S.qi}`} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ type: 'spring', stiffness: 340, damping: 30 }}>
+        <div key={`${S.gameNo}-${S.ii}-${S.qi}`} className="rise">
           <p className="mt-6 text-[17px] font-semibold leading-snug tracking-tight">{q.stem}</p>
           {!S.chk && (
             <div className="mt-3 flex items-center justify-between">
@@ -240,9 +256,9 @@ export default function Session({ opts, P, setP, exit, toast }) {
               else if (sel) tone = 'ring-indigo-500 bg-indigo-50/70 shadow-[0_0_28px_-8px_rgba(99,102,241,.8)] dark:bg-indigo-500/15 dark:ring-indigo-400';
               const badge = S.chk ? (c.ok ? 'bg-emerald-600 text-white' : sel ? 'bg-rose-600 text-white' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800') : sel ? 'bg-indigo-600 text-white' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400';
               return (
-                <motion.div key={i} className="flex gap-2" initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0, ...(S.chk && sel && !c.ok ? { x: [0, -8, 8, -5, 5, 0] } : {}), ...(S.chk && c.ok ? { scale: [1, 1.04, 1] } : {}) }}
-                  transition={{ opacity: { delay: 0.08 + i * 0.05 }, y: { type: 'spring', stiffness: 380, damping: 26, delay: 0.08 + i * 0.05 }, x: { duration: 0.4 }, scale: { duration: 0.4 } }}>
+                <motion.div key={i} className="rise flex gap-2" style={{ animationDelay: `${60 + i * 45}ms` }}
+                  animate={S.chk && sel && !c.ok ? { x: [0, -8, 8, -5, 5, 0] } : S.chk && c.ok ? { scale: [1, 1.04, 1] } : undefined}
+                  transition={{ duration: 0.4 }}>
                   <button data-choice={i} disabled={S.chk || elim} onClick={() => { snd('tap'); up({ sel: i, strike: S.strike.filter((v) => v !== i) }); }}
                     className={`liquid flex min-h-[54px] flex-1 items-start gap-3 rounded-[20px] p-3.5 text-left ring-1 transition ${sel && !S.chk ? 'ring-2' : ''} ${S.chk && (c.ok || sel) ? 'ring-2' : ''} ${tone} ${elim ? 'opacity-35' : ''}`}>
                     <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md text-xs font-semibold ${badge}`}>{S.chk && c.ok ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : 'ABCDE'[i]}</span>
@@ -256,16 +272,14 @@ export default function Session({ opts, P, setP, exit, toast }) {
               );
             })}
           </div>
-        </motion.div>
-        </AnimatePresence>
+        </div>
       </div>
 
       {/* footer */}
-      <div className={`pb-safe fixed inset-x-0 bottom-0 z-30 border-t transition-colors ${S.chk ? (ok ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-500/20 dark:bg-emerald-950' : 'border-rose-200 bg-rose-50 dark:border-rose-500/20 dark:bg-rose-950') : 'glass !rounded-none !rounded-t-[30px] border-x-0 border-b-0'}`}>
+      <div className={`pb-safe fixed inset-x-0 bottom-0 z-30 border-t transition-colors ${S.chk ? (ok ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-500/20 dark:bg-emerald-950' : 'border-rose-200 bg-rose-50 dark:border-rose-500/20 dark:bg-rose-950') : 'glass glass-blur !rounded-none !rounded-t-[30px] border-x-0 border-b-0'}`}>
         <div className="mx-auto max-w-md px-5 pb-4 pt-4">
-          <AnimatePresence mode="wait">
-            {S.chk && (
-              <motion.div key="fb" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className="mb-4 max-h-[36vh] overflow-y-auto">
+          {S.chk && (
+              <div className="rise mb-4 max-h-[36vh] overflow-y-auto" style={{ animationDuration: '.25s' }}>
                 <div className={`flex items-center gap-2 text-lg font-semibold ${ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
                   <span className={`grid h-7 w-7 place-items-center rounded-full ${ok ? 'bg-emerald-600' : 'bg-rose-600'} text-white`}>{ok ? <Check className="h-4 w-4" strokeWidth={3} /> : <X className="h-4 w-4" strokeWidth={3} />}</span>
                   {ok ? S.praise : `The answer is (${'ABCDE'[ri]}).`}
@@ -274,9 +288,8 @@ export default function Session({ opts, P, setP, exit, toast }) {
                   {!ok && <p><span className="font-semibold">Your choice:</span> {q.ch[S.sel].why}</p>}
                   <p>{!ok && <span className="font-semibold">Why ({'ABCDE'[ri]}): </span>}{q.ch[ri].why}</p>
                 </div>
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
           {S.chk
             ? <button className={ok ? 'btn-ok' : 'btn-bad'} onClick={next}>{last ? (mode === 'endless' ? 'Next game' : 'Finish') : 'Continue'}</button>
             : <button className="btn-accent" disabled={S.sel < 0} onClick={check}>Check</button>}
@@ -331,10 +344,10 @@ function Rules({ G, className = '', stagger = false }) {
   return (
     <ol className={`space-y-2 ${className}`}>
       {G.R.map((r, i) => (
-        <motion.li key={i} initial={stagger ? { opacity: 0, x: -10 } : false} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 + i * 0.07 }} className="flex gap-3 text-[15px] leading-snug">
+        <li key={i} style={stagger ? { animationDelay: `${200 + i * 60}ms` } : undefined} className={`${stagger ? 'rise ' : ''}flex gap-3 text-[15px] leading-snug`}>
           <span className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-md bg-indigo-500 text-[11px] font-bold text-white">{i + 1}</span>
           <span>{r.s}</span>
-        </motion.li>
+        </li>
       ))}
     </ol>
   );
