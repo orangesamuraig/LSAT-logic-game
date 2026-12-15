@@ -215,8 +215,8 @@ function onboarding(i){
 let Gm=null;
 function loadGame(spec,diff,seed){
   seedR(seed);
-  const kind=spec==='mix'?pick(['order','group']):spec;
-  const G=kind==='order'?buildOrder(diff):buildGroup(diff);
+  const kind=spec==='mix'?pick(['order','group','dist']):spec;
+  const G=(kind==='order'?buildOrder:kind==='group'?buildGroup:buildDist)(diff);
   const Q=makeQs(G);seedR(Date.now()>>>0);
   return{G,Q,kind};
 }
@@ -229,7 +229,7 @@ function startIntro(opts,rs){
   Gm.phase==='intro'?renderIntro():renderLesson();show('screen');scrollTo(0,0);
 }
 function startReview(){
-  const items=P.mist.slice(-10).reverse();if(!items.length)return;
+  P.mist=P.mist.filter(m=>m.v===2);const items=P.mist.slice(-10).reverse();if(!items.length)return;
   Gm={opts:{mode:'review',diff:items[0].diff},items,ii:0,res:[],gain:0,run:0,runBest:0,phase:'intro',strike:[],elim:[],hints:0,base:0,gameNo:1,setupOpen:false};
   loadReviewItem();renderIntro();show('screen');scrollTo(0,0);
 }
@@ -313,7 +313,7 @@ function act(){
       renderQ(false);floatXP(x,$('#act'));
       if(Gm.run>=3)setTimeout(()=>{burst(`${Gm.run} in a row!`);sfx('combo')},120);
     }else{P.combo=0;Gm.run=0;sfx('bad');
-      if(o.mode!=='review'&&!P.mist.some(m=>m.seed===Gm.seed&&m.qi===myQi)){P.mist.push({seed:Gm.seed,spec:Gm.spec,diff:o.diff,qi:myQi});if(P.mist.length>40)P.mist.shift()}
+      if(o.mode!=='review'&&!P.mist.some(m=>m.seed===Gm.seed&&m.qi===myQi)){P.mist.push({v:2,seed:Gm.seed,spec:Gm.spec,diff:o.diff,qi:myQi});if(P.mist.length>40)P.mist.shift()}
       renderQ(false)}
     save();
   }else if(o.mode==='review'){if(Gm.ii<Gm.items.length-1){Gm.ii++;loadReviewItem();renderQ();scrollTo(0,0)}else finish()}
@@ -324,7 +324,7 @@ function act(){
 function nextGame(){
   const seed=Math.random()*4294967296>>>0,{G,Q}=loadGame('mix',Gm.opts.diff,seed);
   Object.assign(Gm,{seed,spec:'mix',G,Q,qi:0,sel:-1,chk:false,base:Gm.res.length,gameNo:Gm.gameNo+1,sk:freshBoard(G),chip:-1,strike:[],elim:[],setupOpen:false});
-  renderQ();scrollTo({top:0,behavior:still()?'auto':'smooth'});toast(`Game ${Gm.gameNo}: a fresh ${G.kind==='order'?'ordering':'grouping'} game`);
+  renderQ();scrollTo({top:0,behavior:still()?'auto':'smooth'});toast(`Game ${Gm.gameNo}: a fresh ${G.label.toLowerCase()}`);
 }
 function quitAsk(){
   const n=Gm.res.length,keep=Gm.opts.mode!=='daily'&&n;
@@ -345,8 +345,9 @@ function renderSketch(){
       <div class="slots" style="--n:${G.n}">${range(G.n).map(k=>{const e=Gm.sk[k];return`<button class="slot ${e>=0?'f':''}" data-k="${k}" aria-label="Slot ${k+1}">${e>=0?ini(e):''}<span>${k+1}</span></button>`}).join('')}</div>
       <div class="chips">${range(G.n).map(i=>`<button class="chip ${Gm.chip===i?'on':''} ${Gm.sk.includes(i)?'used':''}" data-e="${i}" aria-label="${esc(G.E[i])}">${ini(i)}</button>`).join('')}</div>`;
   }else{
-    const z=(v,name,cl)=>{const xs=range(G.n).filter(i=>Gm.sk[i]===v);return`<div class="zone ${cl}"><b>${name}${v===1?` ${xs.length}/${G.K}`:v===2?` ${xs.length}/${G.n-G.K}`:''}</b><div class="chips">${xs.map(i=>`<button class="chip" data-e="${i}" aria-label="${esc(G.E[i])}">${ini(i)}</button>`).join('')}</div></div>`};
-    body=`<p class="hint">Tap a tile to move it: undecided, then in, then out.</p><div class="zones">${z(0,'Undecided','')}${z(1,'In','in')}${z(2,'Out','out')}</div>`;
+    const z=(v,name,cl)=>{const xs=range(G.n).filter(i=>Gm.sk[i]===v);return`<div class="zone ${cl}"><b>${name}${G.kind!=='group'?'':v===1?` ${xs.length}/${G.K}`:v===2?` ${xs.length}/${G.n-G.K}`:''}</b><div class="chips">${xs.map(i=>`<button class="chip" data-e="${i}" aria-label="${esc(G.E[i])}">${ini(i)}</button>`).join('')}</div></div>`};
+    body=G.kind==='group'?`<p class="hint">Tap a tile to move it: undecided, then in, then out.</p><div class="zones">${z(0,'Undecided','')}${z(1,'In','in')}${z(2,'Out','out')}</div>`
+      :`<p class="hint">Tap a tile to move it to the next ${esc(G.th.gu)}.</p><div class="zones" style="grid-template-columns:repeat(${G.m+1},minmax(0,1fr))">${z(0,'Undecided','')}${G.gs.map((g,k)=>z(k+1,esc(cap(g)),'')).join('')}</div>`;
   }
   const keep=$('#skmsg')?.outerHTML||'<div class="skmsg" id="skmsg"></div>';
   $('#skbody').innerHTML=`${body}<p class="legend">${G.E.map(e=>`${e[0]} = ${esc(e)}`).join(' · ')}</p>
@@ -358,16 +359,16 @@ function skClick(e){
   if(t.closest('#skClr')){Gm.sk=freshBoard(G);Gm.chip=-1;renderSketch();$('#skmsg').textContent='';return}
   if(t.closest('#skChk')){checkSketch();return}
   const chip=t.closest('.chip'),slot=t.closest('.slot');
-  if(chip){sfx('tap');const i=+chip.dataset.e;if(G.kind==='group')Gm.sk[i]=(Gm.sk[i]+1)%3;else Gm.chip=Gm.chip===i?-1:i;renderSketch();return}
+  if(chip){sfx('tap');const i=+chip.dataset.e;if(G.kind==='group')Gm.sk[i]=(Gm.sk[i]+1)%3;else if(G.kind==='dist')Gm.sk[i]=(Gm.sk[i]+1)%(G.m+1);else Gm.chip=Gm.chip===i?-1:i;renderSketch();return}
   if(slot){const k=+slot.dataset.k;if(Gm.chip>=0){Gm.sk=Gm.sk.map(v=>v===Gm.chip?-1:v);Gm.sk[k]=Gm.chip;Gm.chip=-1;sfx('tap')}else Gm.sk[k]=-1;renderSketch()}
 }
 function checkSketch(){
   const G=Gm.G,sk=Gm.sk;let msg,cl='';
-  const fits=G.kind==='order'?w=>sk.every((e,k)=>e<0||w.o[k]===e):w=>sk.every((v,x)=>!v||I(w,x)===(v===1?1:0));
+  const fits=G.kind==='order'?w=>sk.every((e,k)=>e<0||w.o[k]===e):G.kind==='dist'?w=>sk.every((v,x)=>!v||w[x]===v-1):w=>sk.every((v,x)=>!v||I(w,x)===(v===1?1:0));
   const ins=sk.filter(v=>v===1).length,outs=sk.filter(v=>v===2).length;
   if(G.kind==='group'&&(ins>G.K||outs>G.n-G.K)){msg=`Too many ${ins>G.K?'in':'out'}. Exactly ${G.K} are ${G.v}.`;cl='bad'}
   else{
-    const S=G.S.filter(i=>fits(G.W[i])),complete=G.kind==='order'?sk.every(e=>e>=0):ins===G.K,placed=G.kind==='order'?sk.some(e=>e>=0):sk.some(v=>v);
+    const S=G.S.filter(i=>fits(G.W[i])),complete=G.kind==='order'?sk.every(e=>e>=0):G.kind==='dist'?sk.every(v=>v):ins===G.K,placed=G.kind==='order'?sk.some(e=>e>=0):sk.some(v=>v);
     if(!placed)msg='Place a few tiles first, then check.';
     else if(S.length){
       if(complete){msg='That works. Every rule is satisfied.';cl='good';sfx('ok');if(!P.ach.sketch){P.ach.sketch=1;save();toast('New badge: Diagrammer')}}

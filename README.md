@@ -52,7 +52,9 @@ Logic Arcade turns analytical-reasoning logic games (the "logic games" from the 
 | Type | What you do | Example rules |
 | --- | --- | --- |
 | Ordering | Put 5–7 items in a sequence | "Kwon is earlier than Lopez." "Exactly one lecture comes between Farrow and Hale." "If Gupta is first, then Hale is earlier than Jansen." |
-| Grouping | Pick exactly *k* of 6–8 items | "If Fong is selected, then Hart is not selected." "Gill is appointed if, and only if, Moss is appointed." |
+| Grouping | Pick exactly *k* of 5–8 items | "If Fong is selected, then Hart is not selected." "Gill is appointed if, and only if, Moss is appointed." |
+
+| Assignment | Place 5–7 items into 2 or 3 groups | "Cohen and Murphy are on the same team." "More students are on the blue team than on the green team." "If Fong is on the morning shift, then Hart is on the evening shift." |
 
 Easy, Medium and Hard games differ in the number of items and rules and in how tightly the rules pin down the answer.
 
