@@ -260,3 +260,165 @@ surname|delegates|committee|committees|finance,policy|finance,policy,outreach|on
 const CLOSE=['The order meets these conditions:','The following conditions apply:','The order must satisfy the following conditions:','The arrangement is subject to these conditions:','The following restrictions hold:'];
 const CLOSE_G=['The selection meets these conditions:','The following conditions apply:','The choice is subject to these restrictions:','The following must hold:'];
 const CLOSE_D=['The assignment meets these conditions:','The following conditions apply:','The assignment is subject to these restrictions:','The following must hold:'];
+
+/* ---------- endless mode: procedural names ---------- */
+const SN_A=W_(`Ash,Bar,Beck,Black,Bram,Brook,Burn,Cald,Carl,Chat,Clay,Cog,Cran,Dal,Dar,Den,Dun,East,Ell,Fair,Fal,Fen,Fern,Gal,Gar,Glen,Gold,Gran,Ham,Hart,Haw,Hol,Kel,Ken,Kings,Kirk,Lang,Lath,Lind,Lock,Marl,Mel,Mill,Mor,North,Oak,Old,Pem,Pres,Rad,Red,Ros,Rush,Sand,Shel,Stan,Stam,Sum,Thorn,Tre,Under,Wal,Wat,Wex,Whit,Wil,Win,York,Ever,Ives,Quen,Ux,Zel`);
+const SN_B=W_(`by,dale,den,field,ford,gate,ham,hurst,ley,low,man,mere,mont,more,ridge,shaw,stead,stone,ton,wall,well,wick,win,wood,worth,brook,combe,croft`);
+const SY_A=W_(`Ka,Lo,Mi,Ra,Ve,Zo,Ta,Ne,Si,Da,Fe,Ba,Jo,Ki,Le,Ma,No,Pa,Ri,Sa,To,Va,Xa,Ya,Ze,Ae,Il,Or,Ul,Qa,Ha,Ga,Wy,Cy`);
+const SY_B=W_(`ri,lo,na,vi,el,so,ra,mi,ta,le,ni,ro,sa,de,ka,lu,vo,ze,ma,ti,ra`);
+const SY_C=W_(`n,ra,l,s,th,x,r,na,ne,ia,on,is,ar,el,or,us,ix,en`);
+const genSurnames=()=>gen2(SN_A,SN_B).map(cap1);
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1).toLowerCase();
+function coined(){const o=new Set();for(const a of SY_A)for(const b of SY_B)for(const c of SY_C){const w=a+b+c;if(!/([aeiouy])\1|[aeiouy]{3}/i.test(w))o.add(w)}return[...o]}
+POOLS.surname=[...new Set([...POOLS.surname,...genSurnames()])];
+POOLS.coined=coined();
+
+/* ---------- endless mode: procedural scenarios ---------- */
+/* people actors for time ordering: phrase|unit|units */
+const ACT_P=`A talk show host will interview|guest|guests
+A hiring manager will interview|candidate|candidates
+A doctor will see|patient|patients
+A casting director will audition|actor|actors
+A judge will hear testimony from|witness|witnesses
+A barber will give haircuts to|customer|customers
+A photographer will photograph|model|models
+A recruiter will call|applicant|applicants
+A podcast host will interview|guest|guests
+A mentor will advise|mentee|mentees
+A coach will meet with|athlete|athletes
+A professor will hear presentations from|student|students
+A dentist will see|patient|patients
+A tailor will fit|client|clients
+A tattoo artist will tattoo|client|clients
+An advisor will meet with|student|students
+A senator will meet with|constituent|constituents
+A journalist will interview|source|sources
+A gallery owner will meet with|artist|artists
+A tutor will tutor|student|students
+A vet will examine the pets of|owner|owners
+A notary will meet with|client|clients
+A chess master will play|challenger|challengers
+A radio DJ will take calls from|listener|listeners
+A conference will hear keynotes from|speaker|speakers
+A comedy club will feature|comedian|comedians
+A pianist will accompany|singer|singers
+A driving instructor will test|student|students
+A personal trainer will train|client|clients
+A defense attorney will meet with|client|clients
+A wedding planner will meet with|couple|couples
+A ballet teacher will evaluate|dancer|dancers
+A science fair judge will visit|student|students
+A news anchor will introduce|reporter|reporters
+A mayor will meet with|resident|residents
+A dean will interview|applicant|applicants`.split('\n').map(l=>l.split('|'));
+/* thing actors: phrase|unit|units|pool */
+const ACT_T=`A DJ will play|track|tracks|music
+A streaming service will release|film|films|title
+A publisher will release|novel|novels|title
+A podcast will publish|episode|episodes|title
+A bakery will feature|pastry|pastries|food
+A food critic will review|dish|dishes|food
+A travel vlogger will visit|city|cities|city
+A cruise ship will stop at|port|ports|city
+A zookeeper will feed|animal|animals|animal
+A florist will arrange|flower|flowers|plant
+A jeweler will appraise|stone|stones|gem
+An astronomer will observe|star|stars|star
+A factory will test|robot|robots|robot
+A harbor master will inspect|boat|boats|boat
+An investor will review|startup|startups|company
+A tech blog will review|app|apps|company
+A museum will unveil|painting|paintings|title
+A theater will stage|play|plays|title
+A gardener will prune|plant|plants|plant
+A sommelier will pair wines with|course|courses|food
+A choir will perform|piece|pieces|music
+A band will rehearse|song|songs|title
+A wildlife show will feature|animal|animals|animal
+A fantasy author will introduce|character|characters|coined
+A starship will visit|planet|planets|coined
+A game studio will release|game|games|coined
+A naturalist will catalog|species|species|coined
+An archive will digitize|manuscript|manuscripts|title
+A cartographer will map|island|islands|coined
+A brewery will release|beer|beers|boat`.split('\n').map(l=>l.split('|'));
+const SEQ=['one at a time','one after another','one at a time, in sequence','one per day on {n} consecutive days','one per week for {n} consecutive weeks','one per hour, in sequence','in {n} consecutive slots'];
+/* grouping: phrase (before "{q} of {n}") | units | past participle | pool */
+const GRP_GEN=`A coach will select|athletes|selected|person
+A committee will shortlist|candidates|shortlisted|person
+A law school will admit|applicants|admitted|person
+A director will cast|actors|cast|person
+A foundation will award grants to|nonprofits|funded|company
+A newspaper will profile|founders|profiled|person
+A professor will invite|students|invited|person
+A host will invite|friends|invited|person
+A captain will draft|players|drafted|person
+A union will nominate|members|nominated|person
+A mayor will appoint|advisors|appointed|person
+A festival will book|bands|booked|title
+A curator will acquire|paintings|acquired|title
+A library will purchase|books|purchased|title
+A chef will use|ingredients|used|food
+A caterer will prepare|dishes|prepared|food
+A tour company will include|cities|included|city
+An airline will add routes to|cities|added|city
+A park will introduce|species|introduced|animal
+A landscaper will plant|shrubs|planted|plant
+A collector will buy|stones|bought|gem
+A telescope team will track|stars|tracked|star
+A navy will commission|ships|commissioned|boat
+A warehouse will activate|robots|activated|robot
+An accelerator will accept|startups|accepted|company
+A streaming service will renew|series|renewed|title
+A game jam will feature|games|featured|coined
+An explorer will chart|islands|charted|coined
+A council will recognize|clans|recognized|coined`.split('\n').map(l=>l.split('|'));
+const GRP_PURPOSE=['','',' for the coming season',' this year',' for a special event',' for a new program',' for a showcase'];
+/* assignment containers: group noun | plural | preposition */
+const BOX=`team|teams|on
+shift|shifts|on
+table|tables|at
+room|rooms|in
+bus|buses|on
+cabin|cabins|in
+panel|panels|on
+workshop|workshops|in
+squad|squads|on
+crew|crews|on
+track|tracks|on
+committee|committees|on
+section|sections|in
+van|vans|in
+booth|booths|at
+studio|studios|in
+lab|labs|in
+patrol|patrols|on
+pod|pods|in
+wing|wings|in`.split('\n').map(l=>l.split('|'));
+const BOX_T=`room|rooms|in
+section|sections|in
+zone|zones|in
+batch|batches|in
+round|rounds|in
+lot|lots|in
+display|displays|in
+series|series|in
+wave|waves|in
+group|groups|in`.split('\n').map(l=>l.split('|'));
+const LABELS=[['red','blue','green'],['gold','silver','bronze'],['A','B','C'],['1','2','3'],['north','central','south'],['east','west','central'],['Alpha','Beta','Gamma'],['morning','afternoon','evening'],['Monday','Wednesday','Friday'],['spring','summer','fall'],['Falcon','Heron','Osprey'],['Cedar','Maple','Pine'],['Atlas','Comet','Nova'],['ruby','jade','amber']];
+const DST_UNITS=`person|people
+person|volunteers
+person|students
+person|workers
+person|campers
+person|delegates
+person|scouts
+person|nurses
+person|engineers
+person|reporters
+title|projects
+food|dishes
+animal|animals
+robot|robots
+boat|boats
+coined|recruits`.split('\n').map(l=>l.split('|'));

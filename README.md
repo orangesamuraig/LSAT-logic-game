@@ -71,7 +71,7 @@ Progress (XP, streaks, badges, stats and your mistake list) is saved on your dev
 ```
 index.html              App shell, iPhone home-screen and PWA meta tags
 css/style.css           All styles, light and dark themes, animations
-js/data.js              Name pools (about 19,000 names) and 127 scenarios
+js/data.js              Name pools (about 32,000 names, plus generated ones) and scenario parts
 js/engine.js            Puzzle generator, solver and question builder
 js/app.js               Screens, progress, Barry the bear, sound and effects
 manifest.webmanifest    App name, colors and icons for installing

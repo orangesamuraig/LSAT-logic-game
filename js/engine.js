@@ -13,7 +13,21 @@ const andList=a=>a.length<2?String(a[0]??''):a.length===2?`${a[0]} and ${a[1]}`:
 const orList=a=>a.length<2?String(a[0]??''):a.length===2?`${a[0]} or ${a[1]}`:a.slice(0,-1).join(', ')+', or '+a[a.length-1];
 
 /* fresh names with distinct first letters (sketch tiles use the first letter) */
-const PEOPLE=p=>p==='surname'||p==='first'?pick(['surname','first']):p;
+const PEOPLE=p=>p==='surname'||p==='first'||p==='person'?(rng()<.6?'surname':'first'):p;
+/* endless scenarios assembled from parts */
+const CAT_P=[['returning','new'],['local','visiting'],['senior','junior'],['remote','in-person'],['experienced','first-time'],['morning','evening']];
+const CAT_T=[['new','classic'],['large','small'],['domestic','imported'],['bright','dark'],['long','short'],['rare','common']];
+function procOrder(){
+  const day=rng()<.25;
+  if(rng()<.5){const[ph,u,up]=pick(ACT_P);return{fr:day?'day':'time',pool:'person',u,up,tx:`${ph} exactly {n} ${up}, {l}, ${day?'one per day from {days}':pick(SEQ)}.`,cats:pick(CAT_P)}}
+  const[ph,u,up,pool]=pick(ACT_T);return{fr:day?'day':'time',pool,u,up,tx:`${ph} exactly {n} ${up}, {l}, ${day?'one per day from {days}':pick(SEQ)}.`,cats:pick(CAT_T)};
+}
+function procGroup(){const[ph,up,v,pool]=pick(GRP_GEN);return{pool,up,v,tx:`${ph} {q} of {n} ${up}, {l}${pick(GRP_PURPOSE)}.`}}
+function procDist(){
+  const[pool,up]=pick(DST_UNITS),[gu,gus,pre]=pick(pool==='person'?BOX:BOX_T),L=pick(LABELS),short=/^[A-Z0-9]$/.test(L[0]);
+  const on=short?`${pre} ${gu} {g}`:`${pre} the {g} ${gu}`;
+  return{pool,up,gu,gus,g2:L.slice(0,2),g3:L,on,same:`${pre} the same ${gu}`,diff:`${pre} different ${gus}`,tx:`Exactly {n} ${up}, {l}, are each assigned to exactly one ${gu}: {gs}.`};
+}
 function drawNames(pool,n){
   const L=POOLS[pool],used=new Set(),out=[];
   for(let t=0;t<4000&&out.length<n;t++){const w=L[ri(L.length)],c=w[0].normalize('NFD')[0].toUpperCase();if(!used.has(c)){used.add(c);out.push(w)}}
@@ -88,7 +102,7 @@ function oRule(n,N,sc,F,pw,C){
   }
 }
 function buildOrder(d){
-  const sc=pick(ORD_SC),F=FR[sc.fr],n=[5+ri(2),6+ri(2),7][d],nr=[3,4,5][d]+ri(2),[lo,hi]=[[3,16],[2,12],[2,9]][d];
+  const sc=rng()<.55?procOrder():pick(ORD_SC),F=FR[sc.fr],n=[5+ri(2),6+ri(2),7][d],nr=[3,4,5][d]+ri(2),[lo,hi]=[[3,16],[2,12],[2,9]][d];
   const E=drawNames(PEOPLE(sc.pool),n),N=i=>E[i],pw=k=>F.pw(k,n);
   let C=null,catTx='';
   if(sc.cats&&rng()<.45){const k=2+ri(Math.max(1,Math.floor(n/2)-1)),A=shuf(range(n)).slice(0,k).sort((a,b)=>a-b),a=range(n).map(i=>A.includes(i));
@@ -129,7 +143,7 @@ function gRule(n,N,v){
   }
 }
 function buildGroup(d){
-  const sc=pick(GRP_SC),n=[5+ri(2),6+ri(2),7+ri(2)][d],nr=[3,4,5][d]+ri(2),[lo,hi]=[[3,14],[2,11],[2,9]][d];
+  const sc=rng()<.55?procGroup():pick(GRP_SC),n=[5+ri(2),6+ri(2),7+ri(2)][d],nr=[3,4,5][d]+ri(2),[lo,hi]=[[3,14],[2,11],[2,9]][d];
   const K=Math.max(2,Math.min(n-2,Math.round(n/2)+ri(3)-1));
   const mode=rng()<.6?'ex':rng()<.5?'al':'rg',K2=Math.min(n-1,K+1+ri(2));
   const ok=c=>mode==='ex'?c===K:mode==='al'?c>=K&&c<n:c>=K&&c<=K2;
@@ -171,7 +185,7 @@ function dRule(n,N,th,gs,on){
   }
 }
 function buildDist(d){
-  const sc=pick(DST_SC),m=d===0?2:d===1?2+ri(2):3,n=[5,5+ri(2),6+ri(2)][d],nr=[3,4,5][d]+ri(2),[lo,hi]=[[3,14],[2,12],[2,10]][d];
+  const sc=rng()<.55?procDist():pick(DST_SC),m=d===0?2:d===1?2+ri(2):3,n=[5,5+ri(2),6+ri(2)][d],nr=[3,4,5][d]+ri(2),[lo,hi]=[[3,14],[2,12],[2,10]][d];
   const gs=m===2?sc.g2:sc.g3,E=drawNames(PEOPLE(sc.pool),n),N=i=>E[i],on=k=>sc.on.replace('{g}',gs[k]);
   let size,sizeTxt;
   if(m===2){const k=Math.floor(n/2)+ri(2);size=c=>c[0]===k;sizeTxt=`Exactly ${NUM[k]} of them are ${on(0)}.`}
