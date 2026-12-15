@@ -23,7 +23,7 @@
 
 ## What it is
 
-Logic Arcade turns analytical-reasoning logic games (the "logic games" from the LSAT) into a short, low-stress daily habit. Every game is generated on the spot, so you never run out of new ones, and a built-in solver checks each game so it always has a valid answer and no pointless rules. Barry the bear keeps you company.
+Logic Arcade turns analytical-reasoning logic games (the "logic games" from the LSAT) into a short, low-stress daily habit. Every game is generated on the spot, so you never run out of new ones, and a built-in solver checks each game so it always has a valid answer and no pointless rules. 
 
 ## Modes
 
@@ -66,20 +66,42 @@ Easy, Medium and Hard games differ in the number of items and rules and in how t
 
 Progress (XP, streaks, badges, stats and your mistake list) is saved on your device in the browser's local storage. Clearing Safari's website data resets it.
 
+## Tech stack
+
+- **React 18** for the interface
+- **Tailwind CSS 3** for styling, with light and dark themes
+- **Framer Motion** for animation, **Lucide** for icons, **canvas-confetti** for celebrations
+- **Vite** for development and builds
+
+The puzzle engine is plain JavaScript with no dependencies.
+
 ## Project structure
 
 ```
-index.html              App shell, iPhone home-screen and PWA meta tags
-css/style.css           All styles, light and dark themes, animations
-js/data.js              Name pools (about 32,000 names, plus generated ones) and scenario parts
-js/engine.js            Puzzle generator, solver and question builder
-js/app.js               Screens, progress, Barry the bear, sound and effects
-manifest.webmanifest    App name, colors and icons for installing
-icons/                  App icons
-screenshots/            Images for this README
+index.html                  App shell, iPhone home-screen and PWA tags
+src/main.jsx                Entry point
+src/App.jsx                 Tabs, routing and saved progress
+src/components/Home.jsx     Home screen: daily goal, modes, strategy note
+src/components/Session.jsx  A play session: intro, questions, feedback, results
+src/components/SketchBoard.jsx  Tap-to-place diagram board
+src/components/Progress.jsx Level, stats, weekly chart, badges, settings
+src/components/ui.jsx       Shared pieces: logo, sheets, toggles, rings, bars
+src/lib/engine.js           Name pools, scenarios, generator, solver, questions
+src/lib/game.js             Game loading and sketch checking
+src/lib/store.js            Progress storage, levels, badges, tips
+src/lib/sound.js            Synthesized sound effects
+public/                     Icons and the web app manifest
 ```
 
-No build step and no dependencies. The only outside resource is the Nunito font from Google Fonts.
+## Develop and deploy
+
+```bash
+npm install
+npm run dev      # local dev server
+npm run build    # production build in dist/
+```
+
+The live site is served by GitHub Pages from the `gh-pages` branch, which holds the contents of `dist/`.
 
 ## How it works
 
@@ -89,7 +111,7 @@ No build step and no dependencies. The only outside resource is the Nunito font 
 
 ## Run it locally
 
-Download the repo and open `index.html` in any modern browser, or serve the folder with any static server, for example `python3 -m http.server`.
+Run `npm install` and `npm run dev`, or build with `npm run build` and serve `dist/` with any static server.
 
 ## License
 

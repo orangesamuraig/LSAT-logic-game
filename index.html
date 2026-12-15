@@ -1,41 +1,25 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Logic Arcade</title>
-<meta name="description" content="A calm trainer for LSAT-style logic games: a daily puzzle and endless practice, with a sketch board, hints, review mode, XP and streaks.">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Logic Arcade">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f6f5fb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101218" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<div id="topbar" class="top pad"><div class="col">
-  <span class="brand"><svg viewBox="0 0 40 40"><rect x="3" y="6" width="34" height="32" rx="10" fill="#3442d6"/><rect x="3" y="3" width="34" height="32" rx="10" fill="#4b5bff"/><circle cx="12" cy="11" r="5" fill="#ffc93c"/><circle cx="28" cy="11" r="5" fill="#ffc93c"/><circle cx="20" cy="21" r="10" fill="#ffc93c"/><circle cx="16.5" cy="20" r="1.6" fill="#3a2a1e"/><circle cx="23.5" cy="20" r="1.6" fill="#3a2a1e"/><ellipse cx="20" cy="25" rx="4" ry="3" fill="#fff1cc"/><circle cx="20" cy="24" r="1.4" fill="#3a2a1e"/></svg>Logic Arcade</span>
-  <span class="stats"><span class="stat fl" id="sStreak"></span><span class="stat lv" id="sLv"></span></span>
-</div></div>
-<main id="home" class="home pad"><div class="col" id="homeIn"></div></main>
-<main id="profile" class="prof pad" hidden><div class="col" id="profIn"></div></main>
-<nav class="nav" id="nav"><div class="col">
-  <button data-tab="home" aria-label="Home"><svg viewBox="0 0 28 28"><path d="M4 13L14 4l10 9v10a1.5 1.5 0 0 1-1.5 1.5H17v-7h-6v7H5.5A1.5 1.5 0 0 1 4 23z" fill="currentColor"/></svg>Play</button>
-  <button data-tab="profile" aria-label="Profile"><svg viewBox="0 0 28 28"><circle cx="14" cy="9.5" r="5.5" fill="currentColor"/><path d="M4 25c1-6 5-9 10-9s9 3 10 9z" fill="currentColor"/></svg>Profile</button>
-</div></nav>
-<div id="screen" hidden></div>
-<div id="layer"></div>
-<div id="onb" class="onb" hidden></div>
-<canvas id="fx"></canvas>
-<div class="toast" id="toast" role="status"></div>
-<script src="js/data.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/app.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Logic Arcade</title>
+    <meta name="description" content="A calm trainer for LSAT-style logic games: a daily puzzle and endless practice, with a sketch board, hints, review mode, XP and streaks." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Logic Arcade" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-stone-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100; overscroll-behavior-y: none; font-feature-settings: 'cv11', 'ss01'; }
+  button { -webkit-user-select: none; user-select: none; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl bg-white shadow-card ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10; }
+  .btn { @apply inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition active:scale-[.98] disabled:cursor-default disabled:opacity-40 disabled:active:scale-100; }
+  .btn-primary { @apply btn bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100; }
+  .btn-accent { @apply btn bg-indigo-600 text-white hover:bg-indigo-500; }
+  .btn-ok { @apply btn bg-emerald-600 text-white hover:bg-emerald-500; }
+  .btn-bad { @apply btn bg-rose-600 text-white hover:bg-rose-500; }
+  .btn-ghost { @apply btn bg-zinc-100 text-zinc-900 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[13px] font-semibold tabular-nums shadow-card ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10; }
+  .label { @apply text-xs font-medium text-zinc-500 dark:text-zinc-400; }
+  .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
