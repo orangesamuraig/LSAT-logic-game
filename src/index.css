@@ -63,3 +63,11 @@
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 @keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
+
+/* responsive pages: one column on phones, two balanced columns from tablet width */
+.page > * + * { margin-top: 12px; }
+@media (min-width: 768px) {
+  .page { columns: 2; column-gap: 16px; padding-bottom: 48px !important; }
+  .page > * { break-inside: avoid; margin-top: 0 !important; margin-bottom: 16px; }
+  .page > .page-head { column-span: all; margin-bottom: 24px; }
+}

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { X, Flame, PenLine, Lightbulb, Ban, Check, ChevronRight } from 'lucide-react';
-import { Sheet, Bar, Icon, Tile } from './ui.jsx';
+import { Sheet, Bar, Icon, Tile, useWide } from './ui.jsx';
 import SketchBoard from './SketchBoard.jsx';
 import { loadGame, freshBoard, newSeed } from '../lib/game.js';
 import { today, yday, todayXP, level, BADGES, curStreak } from '../lib/store.js';
@@ -29,6 +29,7 @@ export default function Session({ opts, P, setP, exit, toast }) {
   useEffect(() => { const t = setTimeout(() => setS(init(opts, P)), 30); return () => clearTimeout(t); }, []);
   const [sketch, setSketch] = useState(false);
   const [quit, setQuit] = useState(false);
+  const wide = useWide();
   const up = (patch) => setS((s) => ({ ...s, ...patch }));
   const snd = (t) => sfx(t, P.sound);
   const mode = opts.mode;
@@ -123,7 +124,7 @@ export default function Session({ opts, P, setP, exit, toast }) {
   if (S.phase === 'intro') {
     const meta = mode === 'review' ? `${S.items.length} question${S.items.length > 1 ? 's' : ''} you missed · original rules` : `${G.label} · ${DIFF[diff]} · ${mode === 'endless' ? 'until you stop' : '5 questions'} · no timer`;
     return (
-      <div className="pt-safe mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pb-8">
+      <div className="pt-safe mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pb-8 md:max-w-xl md:pb-12">
         <div className="flex h-14 items-center"><button onClick={exit} className="press -ml-2 grid h-10 w-10 place-items-center rounded-[10px] text-fg3" aria-label="Close"><X className="h-5 w-5" strokeWidth={1.5} /></button></div>
         <div className="rise flex flex-1 flex-col pt-4">
           <h1 className="font-serif text-[32px] leading-[1.15]">{title}</h1>
@@ -155,7 +156,7 @@ export default function Session({ opts, P, setP, exit, toast }) {
     const head = mode === 'endless' ? 'Session complete' : mode === 'review' ? 'Review complete' : R.sc === R.tot ? 'Solved without a miss' : 'Daily puzzle complete';
     const sub = mode === 'endless' ? `${R.tot} questions across ${S.gameNo} game${S.gameNo > 1 ? 's' : ''}` : mode === 'review' ? `${R.sc} of ${R.tot} fixed` : `${R.sc} of ${R.tot} correct`;
     return (
-      <div className="pt-safe mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pb-8">
+      <div className="pt-safe mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pb-8 md:max-w-xl md:pb-12">
         <div className="rise flex-1 pt-20">
           <div className="flex gap-1.5">{S.res.slice(-12).map((r, i) => <span key={i} className={`h-3 w-3 rounded-[3px] ${r ? 'bg-fg' : 'bg-fg/15'}`} />)}</div>
           <h1 className="mt-6 font-serif text-[32px] leading-[1.15]">{head}</h1>
@@ -197,7 +198,7 @@ export default function Session({ opts, P, setP, exit, toast }) {
   return (
     <div className="min-h-[100dvh]">
       <div className="pt-safe bar-glass sticky top-0 z-30" style={{ borderBottom: '1px solid rgb(var(--line) / 0.08)' }}>
-        <div className="mx-auto flex h-14 max-w-md items-center gap-4 px-5">
+        <div className="mx-auto flex h-14 max-w-md items-center gap-4 px-5 md:max-w-2xl lg:max-w-6xl lg:px-8">
           <button onClick={() => setQuit(true)} className="press -ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-fg3" aria-label="Quit"><X className="h-5 w-5" strokeWidth={1.5} /></button>
           <Bar value={progress} h="h-1" />
           <span className="flex shrink-0 items-center gap-1 font-mono text-[12px] tabular-nums text-fg3">
@@ -206,11 +207,12 @@ export default function Session({ opts, P, setP, exit, toast }) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-md px-5 pb-64 pt-4">
+      <div className="mx-auto max-w-md px-5 pb-64 pt-4 md:max-w-2xl lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-8 lg:px-8 lg:pb-16 lg:pt-8">
+        <div className="space-y-4 lg:sticky lg:top-[72px]">
         <section className="card p-4">
           <div className="flex items-center justify-between gap-3">
             <p className="label">{tag}</p>
-            <button onClick={() => { snd('tap'); setSketch(true); }} className="btn-secondary !h-8 !w-auto !rounded-lg !px-3 !text-[13px]"><PenLine className="h-4 w-4 text-fg3" strokeWidth={1.5} />Sketch</button>
+            <button onClick={() => { snd('tap'); setSketch(true); }} className="btn-secondary !h-8 !w-auto !rounded-lg !px-3 !text-[13px] lg:!hidden"><PenLine className="h-4 w-4 text-fg3" strokeWidth={1.5} />Sketch</button>
           </div>
           <button onClick={() => up({ setupOpen: !S.setupOpen })} className="mt-2 flex items-center gap-1 text-[13px] text-fg2">
             <ChevronRight className={`h-4 w-4 text-fg3 transition-transform duration-150 ${S.setupOpen ? 'rotate-90' : ''}`} strokeWidth={1.5} />Setup
@@ -218,9 +220,18 @@ export default function Session({ opts, P, setP, exit, toast }) {
           {S.setupOpen && <p className="rise mt-1 text-[14px] leading-5 text-fg2" style={{ animationDuration: '200ms' }}>{G.intro}</p>}
           <Rules G={G} className="mt-3" />
         </section>
+        {/* on computers the sketch board sits beside the question */}
+        {wide && (
+          <section className="card hidden p-5 lg:block">
+            <SketchBoard G={G} sk={S.sk} chip={S.chip} set={(patch) => up(patch)} snd={snd}
+              onWin={() => { if (!P.ach.sketch) { setP({ ...P, ach: { ...P.ach, sketch: 1 } }); toast('New badge · Diagrammer'); } }} />
+          </section>
+        )}
+        </div>
 
+        <div>
         <div key={`${S.gameNo}-${S.ii}-${S.qi}`} className="rise">
-          <p className="mt-6 text-[17px] font-medium leading-6">{q.stem}</p>
+          <p className="mt-6 text-[17px] font-medium leading-6 lg:mt-0 lg:text-[19px] lg:leading-7">{q.stem}</p>
           {!S.chk && (
             <div className="mt-3 flex h-8 items-center justify-between">
               <span className="text-[12px] text-fg3">Tap <Ban className="inline h-3.5 w-3.5 align-[-2px]" strokeWidth={1.5} /> to cross out a choice</span>
@@ -255,25 +266,25 @@ export default function Session({ opts, P, setP, exit, toast }) {
             })}
           </div>
         </div>
-      </div>
-
-      <div className="pb-safe bar-glass fixed inset-x-0 bottom-0 z-30" style={{ borderTop: '1px solid rgb(var(--line) / 0.08)' }}>
-        <div className="mx-auto max-w-md px-5 pb-4 pt-4">
-          {S.chk && (
-            <div className="rise mb-4 max-h-[36vh] overflow-y-auto" style={{ animationDuration: '220ms' }}>
-              <p className={`flex items-center gap-2 text-[17px] font-medium ${ok ? 'text-good' : 'text-bad'}`}>
-                {ok ? <Check className="h-5 w-5" strokeWidth={2} /> : <X className="h-5 w-5" strokeWidth={2} />}
-                {ok ? S.praise : `The answer is (${'ABCDE'[ri]})`}
-              </p>
-              <div className="mt-2 space-y-1.5 text-[14px] leading-5 text-fg2">
-                {!ok && <p><span className="text-fg">Your choice ·</span> {q.ch[S.sel].why}</p>}
-                <p>{!ok && <span className="text-fg">Why ({'ABCDE'[ri]}) · </span>}{q.ch[ri].why}</p>
+      <div className="pb-safe bar-glass fixed inset-x-0 bottom-0 z-30 border-t border-fg/[0.08] lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:pb-0 lg:backdrop-blur-none">
+          <div className="mx-auto max-w-md px-5 pb-4 pt-4 md:max-w-2xl lg:max-w-none lg:p-0">
+            {S.chk && (
+              <div className="rise mb-4 max-h-[36vh] overflow-y-auto" style={{ animationDuration: '220ms' }}>
+                <p className={`flex items-center gap-2 text-[17px] font-medium ${ok ? 'text-good' : 'text-bad'}`}>
+                  {ok ? <Check className="h-5 w-5" strokeWidth={2} /> : <X className="h-5 w-5" strokeWidth={2} />}
+                  {ok ? S.praise : `The answer is (${'ABCDE'[ri]})`}
+                </p>
+                <div className="mt-2 space-y-1.5 text-[14px] leading-5 text-fg2">
+                  {!ok && <p><span className="text-fg">Your choice ·</span> {q.ch[S.sel].why}</p>}
+                  <p>{!ok && <span className="text-fg">Why ({'ABCDE'[ri]}) · </span>}{q.ch[ri].why}</p>
+                </div>
               </div>
-            </div>
-          )}
-          {S.chk
-            ? <button className="btn-primary" onClick={next}>{last ? (mode === 'endless' ? 'Next game' : 'Finish') : 'Continue'}</button>
-            : <button className="btn-primary" disabled={S.sel < 0} onClick={check}>Check</button>}
+            )}
+            {S.chk
+              ? <button className="btn-primary" onClick={next}>{last ? (mode === 'endless' ? 'Next game' : 'Finish') : 'Continue'}</button>
+              : <button className="btn-primary" disabled={S.sel < 0} onClick={check}>Check</button>}
+          </div>
+        </div>
         </div>
       </div>
 

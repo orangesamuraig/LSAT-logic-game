@@ -14,8 +14,8 @@ export default function Progress({ P, setP, toast }) {
   const earned = BADGES.filter((b) => P.ach[b[0]]).length;
 
   return (
-    <div className="space-y-3 pb-28 pt-6">
-      <h1 className="rise mb-5 font-serif text-[32px] leading-[1.15]">Progress</h1>
+    <div className="page pb-28 pt-6 md:pt-10">
+      <h1 className="page-head rise !mb-5 font-serif text-[32px] leading-[1.15] md:!mb-6 md:text-[40px]">Progress</h1>
 
       <section className="rise card p-5" style={{ animationDelay: '50ms' }}>
         <div className="flex items-baseline justify-between">

@@ -27,9 +27,9 @@ export default function Home({ P, setP, start }) {
   const G = useDaily();
 
   return (
-    <div className="space-y-3 pb-28 pt-6">
-      <div className="rise mb-5" {...delay(0)}>
-        <h1 className="font-serif text-[32px] leading-[1.15]">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</h1>
+    <div className="page pb-28 pt-6 md:pt-10">
+      <div className="page-head rise !mb-5 md:!mb-6" {...delay(0)}>
+        <h1 className="font-serif text-[32px] leading-[1.15] md:text-[40px]">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</h1>
         <p className="mt-1 text-[15px] text-fg2">{tx >= P.goal ? `Daily goal met, ${tx} XP today` : `${tx} of ${P.goal} XP today`}</p>
       </div>
 
